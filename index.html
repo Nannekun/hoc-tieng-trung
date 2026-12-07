@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="汉语">
+<meta name="theme-color" content="#c81e28">
+<link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<title>Học Tiếng Trung</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#f6f1ea;color:#222;
+padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+header{background:#c81e28;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;margin-top:calc(-1*env(safe-area-inset-top));font-weight:700;font-size:18px;display:flex;justify-content:space-between}
+main{padding:16px;max-width:520px;margin:auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:12px 0;font-size:13px;color:#888}
+nav button.on{color:#c81e28;font-weight:700}
+.card{background:#fff;border-radius:18px;padding:28px 16px;text-align:center;box-shadow:0 2px 10px #0002;min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hz{font-size:72px;line-height:1.1}.py{font-size:26px;color:#c81e28}.vi{font-size:24px}
+.btn{border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:600;width:100%;margin-top:10px;background:#c81e28;color:#fff}
+.row{display:flex;gap:8px}.row .btn{background:#eee;color:#222}
+.row .b0{background:#f8d0d0}.row .b1{background:#fde9b8}.row .b2{background:#cdeccd}
+.opt{background:#fff;border:2px solid #ddd;color:#222}.ok{background:#cdeccd!important;border-color:#3a3}.bad{background:#f8d0d0!important;border-color:#c33}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#fff;border-radius:14px;padding:16px;text-align:center}
+.stat b{display:block;font-size:30px;color:#c81e28}
+small{color:#888}select{font-size:16px;padding:8px;border-radius:8px}
+</style></head><body>
+<header><span>汉语 · Học Tiếng Trung</span><span id="streak"></span></header>
+<main id="app"></main>
+<nav><button data-t="learn" class="on">📇 Ôn tập</button><button data-t="quiz">✅ Trắc nghiệm</button><button data-t="stats">📊 Tiến độ</button></nav>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
