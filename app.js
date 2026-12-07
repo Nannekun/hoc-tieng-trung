@@ -27,15 +27,24 @@ function learn(){const c=nextCard();
   k.due=day()+(r===0?0:INT[k.box]);S.cards[c.i]=k;touch();learn()});};
  draw();setTimeout(()=>speak(w[0]),150)}
 function quiz(){const L=filt();if(L.length<4)return;
- const w=L[Math.floor(Math.random()*L.length)][0],mode=Math.random()<.5;
- const opts=[w];while(opts.length<4){const o=L[Math.floor(Math.random()*L.length)][0];if(!opts.includes(o))opts.push(o)}
+ const md=S.qzMode||'all',w=L[Math.floor(Math.random()*L.length)][0],qt=md==='all'?['py','vi','hz'][Math.floor(Math.random()*3)]:md;
+ const opts=[w],okO=o=>opts.every(x=>x[0]!==o[0]&&x[1]!==o[1]&&x[2]!==o[2]);
+ if(qt==='py'){const c0=(w[1][0]||'').toLowerCase();for(let t=0;t<40&&opts.length<4;t++){const o=L[Math.floor(Math.random()*L.length)][0];if(okO(o)&&(o[0].length===w[0].length||(o[1][0]||'').toLowerCase()===c0))opts.push(o)}}
+ for(let t=0;t<100&&opts.length<4;t++){const o=L[Math.floor(Math.random()*L.length)][0];if(okO(o))opts.push(o)}
  opts.sort(()=>Math.random()-.5);
- app.innerHTML=`<div class="card"><div class="${mode?'hz':'vi'}" style="${mode?'':'font-size:28px'}">${mode?w[0]:w[2]}</div><small>${mode?'Chọn nghĩa đúng':'Chọn chữ Hán/pinyin đúng'}</small></div>`+
- opts.map((o,i)=>`<button class="btn opt" data-i="${i}">${mode?o[2]:o[0]+' · '+o[1]}</button>`).join('')+'<div id="nx"></div>';
+ const ms=[['all','Tất cả'],['py','Chọn Pinyin'],['vi','Chọn Nghĩa'],['hz','Chọn Chữ Hán']];
+ const chips=`<div class="row" style="flex-wrap:wrap;margin-bottom:10px">${ms.map(([k,lb])=>`<button class="btn qm" data-m="${k}" style="width:auto;flex:1;padding:7px 8px;margin:0;font-size:12px;border-radius:999px;background:${md===k?'#c81e28':'#e6dfd5'};color:${md===k?'#fff':'#333'}">${lb}</button>`).join('')}</div>`;
+ const hint=qt==='py'?'Chọn cách đọc Pinyin đúng':qt==='vi'?'Chọn nghĩa đúng':'Chọn chữ Hán đúng';
+ app.innerHTML=chips+`<div class="card" id="qc"><div class="${qt==='hz'?'vi':'hz'}" style="${qt==='hz'?'font-size:28px':''}">${qt==='hz'?w[2]:w[0]}</div><small>${hint}</small></div>`+
+ opts.map((o,i)=>`<button class="btn opt" data-i="${i}">${qt==='py'?o[1]:qt==='vi'?o[2]:o[0]}</button>`).join('')+'<div id="nx"></div>';
+ document.querySelectorAll('.qm').forEach(b=>b.onclick=()=>{S.qzMode=b.dataset.m;save();quiz()});
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(opts[i]===w)x.classList.add('ok')});
+  document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;const o=opts[i];if(o===w)x.classList.add('ok');
+   if(qt==='py')x.textContent=o[1]+' ('+o[0]+')';else if(qt==='hz')x.textContent=o[0]+' · '+o[1]});
   if(opts[b.dataset.i]!==w)b.classList.add('bad');else touch();
-  speak(w[0]);$('#nx').innerHTML='<button class="btn">Tiếp →</button>';$('#nx').firstChild.onclick=quiz})}
+  $('#qc').innerHTML=`<div class="hz">${w[0]}</div><div class="py">${w[1]}</div><div class="vi">${w[2]}</div>`;
+  speak(w[0]);$('#nx').innerHTML=`<div class="row"><button class="btn" style="background:#555">🔊 Nghe</button><button class="btn" style="background:#777">🐢 Chậm</button><button class="btn" style="background:#c81e28;color:#fff">Tiếp →</button></div>`;
+  const bs=$('#nx').querySelectorAll('button');bs[0].onclick=()=>speak(w[0]);bs[1].onclick=()=>speak(w[0],0.6);bs[2].onclick=quiz})}
 function stats(){const L=filt(),learned=L.filter(([w,i])=>S.cards[i]).length,mast=L.filter(([w,i])=>S.cards[i]&&S.cards[i].box>=4).length;
  const ex=S.exams||[],lastEx=ex.length?ex[ex.length-1]:null;
  const bestPct=ex.length?Math.max(...ex.map(x=>Math.round(x.score/(x.max||100)*100))):0;
