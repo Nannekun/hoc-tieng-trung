@@ -1,70 +1,166 @@
 const $=s=>document.querySelector(s), app=$('#app');
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all"}');
+let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all","exLv":"HSK1","certs":{}}');
+if(!S.certs)S.certs={};
 const save=()=>localStorage.setItem('zh',JSON.stringify(S));
-const INT=[0,1,3,7,14,30,60]; // ngày giữa các lần ôn (Leitner)
+const INT=[0,1,3,7,14,30,60];
+const LEVEL_LIST=['HSK1','HSK2','HSK3','HSK4','HSK5'];
+const LEVEL_META={
+ HSK1:{label:'HSK 1',sub:'Nhập môn',color:'#0D9488',bg:'#CCFBF1',next:'HSK2'},
+ HSK2:{label:'HSK 2',sub:'Sơ cấp',color:'#2563EB',bg:'#DBEAFE',next:'HSK3'},
+ HSK3:{label:'HSK 3',sub:'Trung cấp 1',color:'#D97706',bg:'#FEF3C7',next:'HSK4'},
+ HSK4:{label:'HSK 4',sub:'Trung cấp 2',color:'#DC2626',bg:'#FEE2E2',next:'HSK5'},
+ HSK5:{label:'HSK 5',sub:'Cao cấp',color:'#7C3AED',bg:'#EDE9FE',next:null}
+};
+
+function getLvProg(lv){
+ const meta=LEVEL_META[lv];let total=0,learned=0,mastered=0;
+ for(let i=0;i<WORDS.length;i++){
+  if(WORDS[i][3]===lv){total++;const c=S.cards[i];if(c){learned++;if(c.box>=4)mastered++}}
+ }
+ const pct=total?Math.round(learned/total*100):0,cert=S.certs[lv]||null;
+ const isCompleted=!!(cert&&cert.passed&&learned===total&&total>0);
+ let statusKey='idle',statusLabel='⚪ Chưa bắt đầu',statusColor='#64748B',statusBg='#F1F5F9';
+ if(isCompleted){statusKey='completed';statusLabel=`🏅 ĐÃ HOÀN THÀNH (${cert.score}/100)`;statusColor='#059669';statusBg='#D1FAE5'}
+ else if(cert&&cert.passed){statusKey='certified';statusLabel=`🎖️ Đã đậu Test (${cert.score}/100)`;statusColor='#0D9488';statusBg='#CCFBF1'}
+ else if(learned===total&&total>0){statusKey='ready_test';statusLabel='🎓 Chờ Test chốt bậc';statusColor='#B45309';statusBg='#FEF3C7'}
+ else if(learned>0){statusKey='learning';statusLabel=`📘 Đang học (${pct}%)`;statusColor='#2563EB';statusBg='#DBEAFE'}
+ return{lv,meta,total,learned,mastered,pct,cert,isCompleted,statusKey,statusLabel,statusColor,statusBg};
+}
+
 const filt=()=>WORDS.map((w,i)=>[w,i]).filter(([w])=>S.level==='all'||w[3]===S.level);
 function speak(t,rate=0.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
 function touch(){const d=day();if(S.today.d!==d)S.today={d,n:0};S.today.n++;
  if(S.last!==d){S.streak=S.last===d-1?S.streak+1:1;S.last=d}save();head()}
-function head(){$('#streak').textContent='🔥 '+(S.last>=day()-1?S.streak:0)}
+function head(){
+ $('#streak').textContent='🔥 '+(S.last>=day()-1?S.streak:0);
+ const cnt=LEVEL_LIST.filter(l=>S.certs[l]&&S.certs[l].passed).length;
+ $('#certs').textContent='🏅 '+cnt+'/5';
+}
+function setTab(t){
+ if(typeof stopMedia==='function')stopMedia();
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ tabs[t]();
+}
+function goStudyLevel(lv){S.level=lv;save();setTab('learn')}
+function goGradExam(lv,mode='grad'){S.exLv=lv;save();if(typeof start==='function'){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==='exam'));start(lv,mode)}else setTab('exam')}
+
 function nextCard(){const d=day(),L=filt();
  const due=L.filter(([w,i])=>S.cards[i]&&S.cards[i].due<=d).sort((a,b)=>S.cards[a[1]].due-S.cards[b[1]].due);
  if(due.length)return{i:due[0][1],due:due.length};
  const nw=L.find(([w,i])=>!S.cards[i]);return nw?{i:nw[1],isNew:1,due:0}:null}
-function learn(){const c=nextCard();
- if(!c){app.innerHTML='<div class="card"><div class="vi">🎉 Đã ôn xong hôm nay!</div><small>Quay lại vào ngày mai hoặc qua mục Thi HSK luyện đề.</small></div>';return}
- const w=WORDS[c.i];let shown=false;
- const draw=()=>{app.innerHTML=`<small>${c.isNew?'Từ mới':'Cần ôn: '+c.due} · hôm nay: ${S.today.d===day()?S.today.n:0}</small>
- <div class="card" id="c"><div class="hz">${w[0]}</div>
- ${shown?`<div class="py">${w[1]}</div><div class="vi">${w[2]}</div>`:'<small>Chạm để xem đáp án</small>'}</div>
- <button class="btn" id="sp" style="background:#555">🔊 Nghe</button>
- ${shown?`<div class="row"><button class="btn b0" data-r="0">Quên</button><button class="btn b1" data-r="1">Khó</button><button class="btn b2" data-r="2">Nhớ</button></div>`:''}`;
- $('#sp').onclick=()=>speak(w[0]);
- $('#c').onclick=()=>{if(!shown){shown=true;speak(w[0]);draw()}};
- document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r,k=S.cards[c.i]||{box:0};
-  k.box=r===0?0:r===1?Math.max(1,k.box):Math.min(6,k.box+1);if(r===2&&k.box===0)k.box=1;
-  k.due=day()+(r===0?0:INT[k.box]);S.cards[c.i]=k;touch();learn()});};
- draw();setTimeout(()=>speak(w[0]),150)}
+
+function learn(){
+ const c=nextCard(),d=day(),todayN=S.today.d===d?S.today.n:0;
+ const lvChips=`<div class="lv-scroll">
+  <button class="lv-chip" data-lv="all" style="${S.level==='all'?'background:#1E293B;border-color:#1E293B;color:#fff':''}">Tất cả</button>
+  ${LEVEL_LIST.map(l=>{const m=LEVEL_META[l],on=S.level===l,ok=S.certs[l]&&S.certs[l].passed;
+   return `<button class="lv-chip" data-lv="${l}" style="${on?`background:${m.color};border-color:${m.color};color:#fff`:''}">${ok?'🏅 ':''}${m.label}</button>`}).join('')}
+ </div>`;
+ const lvProg=S.level!=='all'?getLvProg(S.level):null;
+ const allLearned=Object.keys(S.cards).length,allPct=Math.round(allLearned/WORDS.length*100),certsCnt=LEVEL_LIST.filter(l=>S.certs[l]&&S.certs[l].passed).length;
+ const progHtml=lvProg
+  ?`<div class="prog-card" style="border-left-color:${lvProg.meta.color}">
+     <div class="prog-top"><span>${lvProg.meta.label} · <small>${lvProg.meta.sub}</small></span><span class="st-badge" style="background:${lvProg.statusBg};color:${lvProg.statusColor}">${lvProg.statusLabel}</span></div>
+     <div class="bar"><div class="fill" style="width:${lvProg.pct}%;background:${lvProg.meta.color}"></div></div>
+     <div class="prog-foot"><span>Đã học ${lvProg.learned}/${lvProg.total} từ (${lvProg.pct}%)</span><span>Thuộc: ${lvProg.mastered}</span></div>
+    </div>`
+  :`<div class="prog-card"><div class="prog-top"><span>Toàn bộ lộ trình HSK 1–5</span><span class="st-badge" style="background:#FEF3C7;color:#92400E">🏅 ${certsCnt}/5 bậc</span></div>
+     <div class="bar"><div class="fill" style="width:${allPct}%;background:#B91C1C"></div></div>
+     <div class="prog-foot"><span>Đã học ${allLearned}/${WORDS.length} từ (${allPct}%)</span><span>Hôm nay: ${todayN} lượt</span></div></div>`;
+ const bindChips=()=>document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.level=b.dataset.lv;save();learn()});
+
+ if(!c){
+  const readyGrad=lvProg&&lvProg.pct===100&&!(lvProg.cert&&lvProg.cert.passed);
+  const certDone=lvProg&&lvProg.cert&&lvProg.cert.passed,nextLv=lvProg?lvProg.meta.next:null;
+  app.innerHTML=lvChips+progHtml+`<div class="card" style="border:1.5px solid ${readyGrad?'#F59E0B':certDone?'#10B981':'#E2E8F0'}">
+   <div style="font-size:48px">${readyGrad?'🎓':certDone?'🏅':'🎉'}</div>
+   <div class="vi">${readyGrad?`Bạn đã học xong 100% từ ${lvProg.meta.label}!`:certDone?`Chúc mừng! Bạn đã chinh phục ${lvProg.meta.label}`:'Đã ôn xong hôm nay!'}</div>
+   <small>${readyGrad?'Hãy làm Bài Test Tổng Kết 4 kỹ năng (cần ≥ 70/100) để nhận chứng nhận hoàn thành bậc.':certDone?`Điểm tổng kết cao nhất: ${lvProg.cert.score}/100.`:'Quay lại vào ngày mai hoặc chuyển qua mục Thi HSK luyện đề.'}</small>
+   ${readyGrad?`<button class="btn" id="goGrad" style="background:#D97706">🎓 Làm Bài Test Chốt Bậc ${lvProg.meta.label} →</button>`:''}
+   ${certDone&&nextLv?`<button class="btn" id="goNext" style="background:${LEVEL_META[nextLv].color}">🚀 Học tiếp ${LEVEL_META[nextLv].label} →</button>`:''}
+  </div>`;
+  bindChips();
+  if($('#goGrad'))$('#goGrad').onclick=()=>goGradExam(lvProg.lv,'grad');
+  if($('#goNext'))$('#goNext').onclick=()=>goStudyLevel(nextLv);
+  return;
+ }
+
+ const w=WORDS[c.i],m=LEVEL_META[w[3]]||LEVEL_META.HSK2,box=S.cards[c.i]?S.cards[c.i].box:0;let shown=false;
+ const draw=()=>{
+  app.innerHTML=lvChips+progHtml+
+  (lvProg&&lvProg.pct===100&&!(lvProg.cert&&lvProg.cert.passed)?`<div class="grad-banner" id="gb">🎓 Đã học đủ 100% từ ${lvProg.meta.label}! Bấm vào đây để làm Bài Test Tổng Kết →</div>`:'')+
+  `<div class="prog-foot" style="margin:0 0 8px"><span>${c.isNew?'✨ Từ mới':'🔁 Cần ôn: '+c.due} · Hôm nay: ${todayN}</span><span>Cấp độ: ${box}/6</span></div>
+  <div class="card" id="c" style="justify-content:space-between">
+   <div class="card-top"><span class="st-badge" style="background:${m.bg};color:${m.color}">${m.label}</span>
+    <div class="dots">${[0,1,2,3,4,5].map(x=>`<span class="dot" style="${x<box?`background:${box>=4?'#10B981':m.color}`:''}"></span>`).join('')}</div>
+   </div>
+   <div style="padding:18px 0;display:flex;flex-direction:column;gap:10px">
+    <div class="hz">${w[0]}</div>
+    ${shown?`<div class="py-pill">${w[1]}</div><div class="vi">${w[2]}</div>`:'<small>Chạm vào thẻ để lật xem pinyin & nghĩa</small>'}
+   </div><div></div>
+  </div>
+  <div class="row"><button class="btn" id="sp" style="background:#334155;color:#fff">🔊 Nghe chuẩn</button><button class="btn" id="sp2" style="background:#64748B;color:#fff">🐢 Nghe chậm</button></div>
+  ${shown?`<div class="row"><button class="btn b0" data-r="0">Quên</button><button class="btn b1" data-r="1">Khó</button><button class="btn b2" data-r="2">Nhớ</button></div>`:''}`;
+  bindChips();
+  if($('#gb'))$('#gb').onclick=()=>goGradExam(lvProg.lv,'grad');
+  $('#sp').onclick=()=>speak(w[0]);$('#sp2').onclick=()=>speak(w[0],.6);
+  $('#c').onclick=()=>{if(!shown){shown=true;speak(w[0]);draw()}};
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r,k=S.cards[c.i]||{box:0};
+   k.box=r===0?0:r===1?Math.max(1,k.box):Math.min(6,k.box+1);if(r===2&&k.box===0)k.box=1;
+   k.due=day()+(r===0?0:INT[k.box]);S.cards[c.i]=k;touch();learn()});
+ };
+ draw();setTimeout(()=>speak(w[0]),150);
+}
+
 function quiz(){const L=filt();if(L.length<4)return;
  const md=S.qzMode||'all',w=L[Math.floor(Math.random()*L.length)][0],qt=md==='all'?['py','vi','hz'][Math.floor(Math.random()*3)]:md;
  const opts=[w],okO=o=>opts.every(x=>x[0]!==o[0]&&x[1]!==o[1]&&x[2]!==o[2]);
  if(qt==='py'){const c0=(w[1][0]||'').toLowerCase();for(let t=0;t<40&&opts.length<4;t++){const o=L[Math.floor(Math.random()*L.length)][0];if(okO(o)&&(o[0].length===w[0].length||(o[1][0]||'').toLowerCase()===c0))opts.push(o)}}
  for(let t=0;t<100&&opts.length<4;t++){const o=L[Math.floor(Math.random()*L.length)][0];if(okO(o))opts.push(o)}
  opts.sort(()=>Math.random()-.5);
- const ms=[['all','Tất cả'],['py','Chọn Pinyin'],['vi','Chọn Nghĩa'],['hz','Chọn Chữ Hán']];
- const chips=`<div class="row" style="flex-wrap:wrap;margin-bottom:10px">${ms.map(([k,lb])=>`<button class="btn qm" data-m="${k}" style="width:auto;flex:1;padding:7px 8px;margin:0;font-size:12px;border-radius:999px;background:${md===k?'#c81e28':'#e6dfd5'};color:${md===k?'#fff':'#333'}">${lb}</button>`).join('')}</div>`;
- const hint=qt==='py'?'Chọn cách đọc Pinyin đúng':qt==='vi'?'Chọn nghĩa đúng':'Chọn chữ Hán đúng';
- app.innerHTML=chips+`<div class="card" id="qc"><div class="${qt==='hz'?'vi':'hz'}" style="${qt==='hz'?'font-size:28px':''}">${qt==='hz'?w[2]:w[0]}</div><small>${hint}</small></div>`+
- opts.map((o,i)=>`<button class="btn opt" data-i="${i}">${qt==='py'?o[1]:qt==='vi'?o[2]:o[0]}</button>`).join('')+'<div id="nx"></div>';
+ const ms=[['all','Tất cả'],['py','Chọn Pinyin'],['vi','Chọn Nghĩa'],['hz','Chọn Chữ Hán']],m=LEVEL_META[w[3]]||LEVEL_META.HSK2,LTRS=['A','B','C','D'];
+ const chips=`<div class="row" style="flex-wrap:wrap;margin-bottom:10px">${ms.map(([k,lb])=>`<button class="btn qm" data-m="${k}" style="width:auto;flex:1;padding:7px 8px;margin:0;font-size:12px;border-radius:999px;background:${md===k?'#B91C1C':'#fff'};border:1px solid ${md===k?'#B91C1C':'#E2E8F0'};color:${md===k?'#fff':'#475569'}">${lb}</button>`).join('')}</div>`;
+ const hint=qt==='py'?'Chọn cách đọc Pinyin đúng':qt==='vi'?'Chọn nghĩa tiếng Việt đúng':'Chọn chữ Hán đúng';
+ app.innerHTML=chips+`<div class="card" id="qc" style="min-height:190px"><span class="st-badge" style="position:absolute;top:14px;left:14px;background:${m.bg};color:${m.color}">${m.label}</span>
+  <div class="${qt==='hz'?'vi':'hz'}" style="${qt==='hz'?'font-size:25px':''};margin-top:8px">${qt==='hz'?w[2]:w[0]}</div><small>${hint}</small></div>`+
+ opts.map((o,i)=>`<button class="btn opt" data-i="${i}"><span class="okey">${LTRS[i]}</span><span>${qt==='py'?o[1]:qt==='vi'?o[2]:o[0]}</span></button>`).join('')+'<div id="nx"></div>';
  document.querySelectorAll('.qm').forEach(b=>b.onclick=()=>{S.qzMode=b.dataset.m;save();quiz()});
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;const o=opts[i];if(o===w)x.classList.add('ok');
-   if(qt==='py')x.textContent=o[1]+' ('+o[0]+')';else if(qt==='hz')x.textContent=o[0]+' · '+o[1]});
+   const sp=x.querySelectorAll('span')[1];if(qt==='py')sp.textContent=o[1]+' ('+o[0]+')';else if(qt==='hz')sp.textContent=o[0]+' · '+o[1]});
   if(opts[b.dataset.i]!==w)b.classList.add('bad');else touch();
-  $('#qc').innerHTML=`<div class="hz">${w[0]}</div><div class="py">${w[1]}</div><div class="vi">${w[2]}</div>`;
-  speak(w[0]);$('#nx').innerHTML=`<div class="row"><button class="btn" style="background:#555">🔊 Nghe</button><button class="btn" style="background:#777">🐢 Chậm</button><button class="btn" style="background:#c81e28;color:#fff">Tiếp →</button></div>`;
+  $('#qc').innerHTML=`<span class="st-badge" style="position:absolute;top:14px;left:14px;background:${m.bg};color:${m.color}">${m.label}</span><div class="hz" style="margin-top:8px">${w[0]}</div><div class="py-pill">${w[1]}</div><div class="vi">${w[2]}</div>`;
+  speak(w[0]);$('#nx').innerHTML=`<div class="row" style="margin-top:12px"><button class="btn" style="background:#334155;color:#fff">🔊 Nghe</button><button class="btn" style="background:#64748B;color:#fff">🐢 Chậm</button><button class="btn" style="background:#B91C1C;color:#fff">Tiếp →</button></div>`;
   const bs=$('#nx').querySelectorAll('button');bs[0].onclick=()=>speak(w[0]);bs[1].onclick=()=>speak(w[0],0.6);bs[2].onclick=quiz})}
-function stats(){const L=filt(),learned=L.filter(([w,i])=>S.cards[i]).length,mast=L.filter(([w,i])=>S.cards[i]&&S.cards[i].box>=4).length;
- const ex=S.exams||[],lastEx=ex.length?ex[ex.length-1]:null;
- const bestPct=ex.length?Math.max(...ex.map(x=>Math.round(x.score/(x.max||100)*100))):0;
+
+function stats(){
+ const roadmap=LEVEL_LIST.map(getLvProg),todayN=S.today.d===day()?S.today.n:0,totalLearned=Object.keys(S.cards).length,certsCnt=roadmap.filter(r=>r.cert&&r.cert.passed).length;
  const isApp=window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
  const pwaBox=isApp
-  ?`<div class="banner-pwa"><b>📲 Chế độ App độc lập</b><br>✅ Đang chạy toàn màn hình như ứng dụng cài đặt sẵn trên iPhone (Offline sẵn sàng).</div>`
-  :`<div class="banner-pwa"><b>📲 Dùng như App cài thẳng trên iPhone (không qua trình duyệt)</b><br>1. Mở link này bằng <b>Safari</b>.<br>2. Bấm nút <b>Chia sẻ</b> (hình vuông mũi tên lên).<br>3. Chọn <b>Thêm vào Màn hình chính</b> → mở từ icon ngoài màn hình chính để chạy toàn màn hình, không còn thanh trình duyệt.</div>`;
- app.innerHTML=`<div class="stat"><div><b>${S.streak}</b>ngày liên tiếp</div><div><b>${S.today.d===day()?S.today.n:0}</b>lượt hôm nay</div>
- <div><b>${learned}/${L.length}</b>từ đã học</div><div><b>${mast}</b>từ đã thuộc</div>
- <div><b>${ex.length}</b>đề đã làm</div><div><b>${lastEx?lastEx.score+'/'+(lastEx.max||100):'--'}</b>gần nhất (cao: ${bestPct}%)</div></div>
- <p>Cấp độ ôn từ: <select id="lv"><option value="all">Tất cả (HSK 2-4)</option><option value="HSK2">HSK 2</option><option value="HSK3">HSK 3</option><option value="HSK4">HSK 4</option></select></p>
- ${pwaBox}
- <button class="btn" id="rs" style="background:#888">Xóa tiến độ</button>`;
- $('#lv').value=S.level;$('#lv').onchange=e=>{S.level=e.target.value;save();stats()};
- $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ học và lịch sử thi?')){S.cards={};S.exams=[];S.streak=0;S.last=-1;save();head();stats()}}}
+  ?`<div class="banner-pwa"><b>📲 Chế độ App độc lập</b><br>✅ Đang chạy toàn màn hình như ứng dụng riêng trên iPhone (Offline sẵn sàng).</div>`
+  :`<div class="banner-pwa"><b>📲 Cài ra Màn hình chính iPhone</b><br>Mở bằng <b>Safari</b> → <b>Chia sẻ</b> → <b>Thêm vào Màn hình chính</b> để chạy toàn màn hình & offline.</div>`;
+ app.innerHTML=`<div class="stat">
+  <div><b>🔥 ${S.streak}</b><small>Ngày liên tiếp</small></div><div><b>⚡ ${todayN}</b><small>Lượt hôm nay</small></div>
+  <div><b>${totalLearned}/${WORDS.length}</b><small>Tổng từ đã học</small></div><div><b>🏅 ${certsCnt}/5</b><small>Bậc đã hoàn thành</small></div>
+ </div>
+ <p style="font-weight:800;margin:18px 0 4px">🗺️ Lộ trình chinh phục 5 cấp bậc HSK</p>
+ <small style="display:block;margin-bottom:10px">Học hết từ vựng từng bậc và đậu Bài Test Tổng Kết (≥ 70/100) để nhận huy hiệu hoàn thành.</small>
+ ${roadmap.map(p=>{const done=p.isCompleted||(p.cert&&p.cert.passed);return`<div class="lv-card ${p.isCompleted?'done':''}" style="border-color:${p.isCompleted?'#10B981':done?'#0D9488':'#E2E8F0'}">
+  <div class="prog-top"><span><span class="st-badge" style="background:${p.meta.color};color:#fff">${p.meta.label}</span> <small>${p.meta.sub}</small></span>
+   <span class="st-badge" style="background:${p.statusBg};color:${p.statusColor}">${p.statusLabel}</span></div>
+  <div class="bar"><div class="fill" style="width:${p.pct}%;background:${p.isCompleted?'#10B981':p.meta.color}"></div></div>
+  <div class="prog-foot"><span>Từ vựng: ${p.learned}/${p.total} (${p.pct}%)</span><span>Thuộc: ${p.mastered}${p.cert?' · Test: '+p.cert.score+'/100':''}</span></div>
+  <div class="row"><button class="btn st-study" data-l="${p.lv}" style="background:${p.meta.bg};color:${p.meta.color};padding:10px">📖 Học từ</button>
+   <button class="btn st-test" data-l="${p.lv}" style="background:${p.statusKey==='ready_test'?'#D97706':done?'#059669':'#1E293B'};color:#fff;padding:10px">${done?'🔄 Thi nâng điểm':'🎓 Test chốt bậc'}</button></div>
+ </div>`}).join('')}
+ ${pwaBox}<button class="btn" id="rs" style="background:#94A3B8">Xóa toàn bộ tiến độ</button>`;
+ document.querySelectorAll('.st-study').forEach(b=>b.onclick=()=>goStudyLevel(b.dataset.l));
+ document.querySelectorAll('.st-test').forEach(b=>b.onclick=()=>goGradExam(b.dataset.l,'grad'));
+ $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ học, chứng nhận bậc và lịch sử thi?')){S.cards={};S.exams=[];S.certs={};S.streak=0;S.last=-1;save();head();stats()}};
+}
+
 const tabs={learn,quiz,exam,stats};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- if(typeof stopMedia==='function')stopMedia();
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- tabs[b.dataset.t]();
-});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 head();learn();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

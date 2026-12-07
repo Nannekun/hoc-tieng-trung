@@ -82,7 +82,47 @@ const SENTS = [
 ["大家 对 这个 新 规定 的 看法 都 不同","Dàjiā duì zhège xīn guīdìng de kànfǎ dōu bùtóng","Cách nhìn của mọi người về quy định mới này đều khác nhau","HSK4"],
 ["他 刚 毕业 就 找 到 了 一 份 理想 的 工作","Tā gāng bìyè jiù zhǎodào le yī fèn lǐxiǎng de gōngzuò","Anh ấy vừa tốt nghiệp đã tìm được một công việc lý tưởng","HSK4"],
 ["平时 多 积累 知识 考试 时 就 不会 紧张","Píngshí duō jīlěi zhīshi kǎoshì shí jiù búhuì jǐnzhāng","Ngày thường tích lũy nhiều kiến thức thì lúc thi sẽ không căng thẳng","HSK4"],
-["请 按时 完成 任务 千万 不要 迟到","Qǐng ànshí wánchéng rènwu qiānwàn búyào chídào","Xin hãy hoàn thành nhiệm vụ đúng giờ, nhất định đừng đến muộn","HSK4"]
+["请 按时 完成 任务 千万 不要 迟到","Qǐng ànshí wánchéng rènwu qiānwàn búyào chídào","Xin hãy hoàn thành nhiệm vụ đúng giờ, nhất định đừng đến muộn","HSK4"],
+["我 是 越南 人 我 爱 学习 汉语","Wǒ shì Yuènán rén wǒ ài xuéxí Hànyǔ","Tôi là người Việt Nam, tôi yêu thích học tiếng Hán","HSK1"],
+["你 好 请问 你 叫 什么 名字","Nǐ hǎo qǐngwèn nǐ jiào shénme míngzi","Xin chào, xin hỏi bạn tên là gì","HSK1"],
+["今天 天气 很 好 我们 去 商店 买 水果","Jīntiān tiānqì hěn hǎo wǒmen qù shāngdiàn mǎi shuǐguǒ","Hôm nay thời tiết rất đẹp, chúng ta đi cửa hàng mua trái cây","HSK1"],
+["我 妈妈 是 医生 她 在 医院 工作","Wǒ māma shì yīshēng tā zài yīyuàn gōngzuò","Mẹ tôi là bác sĩ, bà ấy làm việc ở bệnh viện","HSK1"],
+["现在 几 点 了 我 要 回 家 吃饭","Xiànzài jǐ diǎn le wǒ yào huí jiā chīfàn","Bây giờ mấy giờ rồi, tôi phải về nhà ăn cơm","HSK1"],
+["这 本 书 十 块 钱 不 太 贵","Zhè běn shū shí kuài qián bú tài guì","Quyển sách này mười tệ, không đắt lắm","HSK1"],
+["桌子上 有 一 个 杯子 和 三 个 苹果","Zhuōzi shàng yǒu yī gè bēizi hé sān gè píngguǒ","Trên bàn có một cái cốc và ba quả táo","HSK1"],
+["昨天 下午 下雨 了 天气 很 冷","Zuótiān xiàwǔ xiàyǔ le tiānqì hěn lěng","Chiều hôm qua trời mưa, thời tiết rất lạnh","HSK1"],
+["我 喜欢 喝 茶 不 喜欢 喝 咖啡","Wǒ xǐhuan hē chá bù xǐhuan hē kāfēi","Tôi thích uống trà, không thích uống cà phê","HSK1"],
+["明天 上午 我 想 去 北京 看 朋友","Míngtiān shàngwǔ wǒ xiǎng qù Běijīng kàn péngyou","Sáng mai tôi muốn đi Bắc Kinh thăm bạn","HSK1"],
+["他 的 女儿 今年 五 岁 了 很 漂亮","Tā de nǚ'ér jīnnián wǔ suì le hěn piàoliang","Con gái anh ấy năm nay năm tuổi rồi, rất xinh đẹp","HSK1"],
+["请 坐 你 想 吃 什么 菜","Qǐng zuò nǐ xiǎng chī shénme cài","Mời ngồi, bạn muốn ăn món gì","HSK1"],
+["我 会 说 汉语 也 会 写 汉字","Wǒ huì shuō Hànyǔ yě huì xiě Hànzì","Tôi biết nói tiếng Hán, cũng biết viết chữ Hán","HSK1"],
+["老师 在 学校 里 教 学生 读 书","Lǎoshī zài xuéxiào lǐ jiāo xuéshēng dú shū","Giáo viên dạy học sinh đọc sách ở trong trường","HSK1"],
+["我们 坐 出租车 去 饭馆 好 吗","Wǒmen zuò chūzūchē qù fànguǎn hǎo ma","Chúng ta đi taxi đến quán ăn được không","HSK1"],
+["喂 请问 张 先生 在 家 吗","Wèi qǐngwèn Zhāng xiānsheng zài jiā ma","A lô, xin hỏi ông Trương có ở nhà không","HSK1"],
+["我 每天 晚上 十 点 睡觉","Wǒ měitiān wǎnshang shí diǎn shuìjiào","Mỗi tối tôi đi ngủ lúc mười giờ","HSK1"],
+["对不起 我 没 看见 你 的 小 猫","Duìbuqǐ wǒ méi kànjiàn nǐ de xiǎo māo","Xin lỗi, tôi không nhìn thấy con mèo nhỏ của bạn","HSK1"],
+["认识 你 我 很 高兴 再见","Rènshi nǐ wǒ hěn gāoxìng zàijiàn","Rất vui được quen biết bạn, tạm biệt","HSK1"],
+["你 爸爸 妈妈 身体 怎么样","Nǐ bàba māma shēntǐ zěnmeyàng","Sức khỏe bố mẹ bạn thế nào","HSK1"],
+["面对 困难 时 我们 不必 悲观 要 充满 信心","Miànduì kùnnan shí wǒmen búbì bēiguān yào chōngmǎn xìnxīn","Khi đối mặt khó khăn chúng ta không cần bi quan, phải tràn đầy tự tin","HSK5"],
+["经过 不断 努力 他 终于 取得 了 出色 的 成就","Jīngguò búduàn nǔlì tā zhōngyú qǔdé le chūsè de chéngjiù","Trải qua nỗ lực không ngừng, anh ấy cuối cùng đã đạt được thành tựu xuất sắc","HSK5"],
+["为了 避免 迟到 他 提前 办理 了 登记 手续","Wèile bìmiǎn chídào tā tíqián bànlǐ le dēngjì shǒuxù","Để tránh đến muộn, anh ấy đã làm thủ tục đăng ký trước","HSK5"],
+["这 家 公司 决定 采取 新 措施 促进 产品 出口","Zhè jiā gōngsī juédìng cǎiqǔ xīn cuòshī cùjìn chǎnpǐn chūkǒu","Công ty này quyết định áp dụng biện pháp mới để thúc đẩy xuất khẩu sản phẩm","HSK5"],
+["她 在 大学 本科 期间 就 担任 了 部门 负责人","Tā zài dàxué běnkē qījiān jiù dānrèn le bùmén fùzérén","Cô ấy ngay từ thời đại học đã đảm nhiệm vị trí phụ trách phòng ban","HSK5"],
+["虽然 两人 观点 不同 但 没有 必要 吵架","Suīrán liǎngrén guāndiǎn bùtóng dàn méiyǒu bìyào chǎojià","Tuy quan điểm hai người khác nhau nhưng không cần thiết phải cãi nhau","HSK5"],
+["雨 停 以后 天空 出现 了 一 道 美丽 的 彩虹","Yǔ tíng yǐhòu tiānkōng chūxiàn le yī dào měilì de cǎihóng","Sau khi mưa tạnh, trên bầu trời xuất hiện một chiếc cầu vồng tuyệt đẹp","HSK5"],
+["记者 采访 了 这 位 著名 导演 请 他 分享 创作 背景","Jìzhě cǎifǎng le zhè wèi zhùmíng dǎoyǎn qǐng tā fēnxiǎng chuàngzuò bèijǐng","Phóng viên đã phỏng vấn vị đạo diễn nổi tiếng này, mời ông chia sẻ bối cảnh sáng tác","HSK5"],
+["他 曾经 在 国外 从事 编辑 工作 积累 了 丰富 经验","Tā céngjīng zài guówài cóngshì biānjí gōngzuò jīlěi le fēngfù jīngyàn","Anh ấy từng làm công việc biên tập ở nước ngoài, tích lũy được nhiều kinh nghiệm","HSK5"],
+["大家 对 他 的 演讲 表示 称赞 认为 内容 十分 充分","Dàjiā duì tā de yǎnjiǎng biǎoshì chēngzàn rènwéi nèiróng shífēn chōngfèn","Mọi người đều khen ngợi bài diễn thuyết của anh ấy, cho rằng nội dung rất đầy đủ","HSK5"],
+["天气 潮湿 时 要 当心 墙壁 和 窗帘 发霉","Tiānqì cháoshī shí yào dāngxīn qiángbì hé chuānglián fāméi","Khi thời tiết ẩm ướt phải cẩn thận tường và rèm cửa bị mốc","HSK5"],
+["只要 彻底 改变 态度 问题 迟早 会 得到 处理","Zhǐyào chèdǐ gǎibiàn tàidu wèntí chízǎo huì dédào chǔlǐ","Chỉ cần thay đổi thái độ triệt để, vấn đề sớm muộn sẽ được xử lý","HSK5"],
+["他 不仅 承认 了 错误 而且 主动 承担 了 责任","Tā bùjǐn chéngrèn le cuòwù érqiě zhǔdòng chéngdān le zérèn","Anh ấy không chỉ thừa nhận sai lầm mà còn chủ động gánh vác trách nhiệm","HSK5"],
+["在 博物馆 参观 时 请 保持 安静 不要 触摸 玻璃","Zài bówùguǎn cānguān shí qǐng bǎochí ānjìng búyào chùmō bōli","Khi tham quan bảo tàng xin hãy giữ yên lặng, đừng chạm vào kính","HSK5"],
+["这个 传统 节日 的 传说 一直 传播 到 今天","Zhège chuántǒng jiérì de chuánshuō yìzhí chuánbō dào jīntiān","Truyền thuyết về ngày lễ truyền thống này được truyền bá mãi đến hôm nay","HSK5"],
+["她 从 抽屉 里 取出 一 册 书 递 给 我","Tā cóng chōuti lǐ qǔchū yī cè shū dì gěi wǒ","Cô ấy lấy ra một quyển sách từ trong ngăn kéo đưa cho tôi","HSK5"],
+["尽管 遇到 很多 挫折 他 依然 持续 创造 新 成果","Jǐnguǎn yùdào hěnduō cuòzhé tā yīrán chíxù chuàngzào xīn chéngguǒ","Mặc dù gặp nhiều trắc trở nhưng anh ấy vẫn tiếp tục sáng tạo thành quả mới","HSK5"],
+["请 把 手机 充电器 放在 包裹 里 寄 过去","Qǐng bǎ shǒujī chōngdiànqì fàngzài bāoguǒ lǐ jì guòqù","Xin hãy bỏ cục sạc điện thoại vào trong bưu kiện rồi gửi đi","HSK5"],
+["朋友 失恋 时 我 尽量 安慰 她 希望 她 别 难过","Péngyou shīliàn shí wǒ jǐnliàng ānwèi tā xīwàng tā bié nánguò","Khi bạn thất tình tôi cố gắng an ủi cô ấy, mong cô ấy đừng buồn","HSK5"],
+["学 好 成语 能 让 我们 的 表达 更加 地道","Xué hǎo chéngyǔ néng ràng wǒmen de biǎodá gèngjiā dìdao","Học tốt thành ngữ có thể giúp cách diễn đạt của chúng ta chuẩn xác tự nhiên hơn","HSK5"]
 ];
 
 // Ngân hàng đoạn văn đọc hiểu HSK 2–4 (6 đoạn mỗi bậc = 18 đoạn)
@@ -253,5 +293,97 @@ const PASSAGES = [
   q:"遇到不懂的词语时，作者建议怎么做？",
   opts:["直接跳过不看","记下来查词典并造句","只背拼音不写汉字","每天只学一个词"],
   a:1
+},
+// --- HSK 1 ---
+{
+  lv:"HSK1",
+  p:"我叫小王，今年二十岁，是大学生。我家有四口人：爸爸、妈妈、姐姐和我。爸爸是老师，妈妈在医院工作。",
+  py:"Wǒ jiào Xiǎo Wáng, jīnnián èrshí suì, shì dàxuéshēng. Wǒ jiā yǒu sì kǒu rén: bàba, māma, jiějie hé wǒ. Bàba shì lǎoshī, māma zài yīyuàn gōngzuò.",
+  vi:"Tôi tên Tiểu Vương, năm nay 20 tuổi, là sinh viên đại học. Nhà tôi có 4 người: bố, mẹ, chị gái và tôi. Bố là giáo viên, mẹ làm việc ở bệnh viện.",
+  q:"小王的妈妈在哪里工作？",
+  opts:["学校","商店","医院","饭馆"],
+  a:2
+},
+{
+  lv:"HSK1",
+  p:"今天天气很热，我不想去商店，想在家看电视、吃水果。桌子上有很多苹果，还有我喜欢喝的茶。",
+  py:"Jīntiān tiānqì hěn rè, wǒ bù xiǎng qù shāngdiàn, xiǎng zài jiā kàn diànshì, chī shuǐguǒ. Zhuōzi shàng yǒu hěnduō píngguǒ, hái yǒu wǒ xǐhuan hē de chá.",
+  vi:"Hôm nay thời tiết rất nóng, tôi không muốn đi cửa hàng, muốn ở nhà xem ti vi, ăn trái cây. Trên bàn có rất nhiều táo, còn có trà mà tôi thích uống.",
+  q:"今天我为什么不想去商店？",
+  opts:["下雨了","天气太冷","天气很热","要去医院"],
+  a:2
+},
+{
+  lv:"HSK1",
+  p:"明天上午九点，我和朋友坐飞机去北京。我们在北京住三天，看电影，吃中国菜，星期六下午回家。",
+  py:"Míngtiān shàngwǔ jiǔ diǎn, wǒ hé péngyou zuò fēijī qù Běijīng. Wǒmen zài Běijīng zhù sān tiān, kàn diànyǐng, chī Zhōngguó cài, Xīngqīliù xiàwǔ huíjiā.",
+  vi:"9 giờ sáng mai, tôi và bạn đi máy bay đến Bắc Kinh. Chúng tôi ở Bắc Kinh ba ngày, xem phim, ăn món Trung Quốc, chiều thứ Bảy về nhà.",
+  q:"他们怎么去北京？",
+  opts:["坐出租车","坐飞机","走路","坐火车"],
+  a:1
+},
+{
+  lv:"HSK1",
+  p:"这是我的好朋友李明。他会说汉语，也会写很多汉字。每天下午我们都在学校一起学习，五点以后去吃饭。",
+  py:"Zhè shì wǒ de hǎo péngyou Lǐ Míng. Tā huì shuō Hànyǔ, yě huì xiě hěnduō Hànzì. Měitiān xiàwǔ wǒmen dōu zài xuéxiào yìqǐ xuéxí, wǔ diǎn yǐhòu qù chīfàn.",
+  vi:"Đây là bạn thân của tôi Lý Minh. Anh ấy biết nói tiếng Hán, cũng biết viết rất nhiều chữ Hán. Mỗi chiều chúng tôi đều cùng học ở trường, sau năm giờ thì đi ăn cơm.",
+  q:"他们每天下午在哪里学习？",
+  opts:["医院","饭馆","学校","家里"],
+  a:2
+},
+{
+  lv:"HSK1",
+  p:"昨天下午我去买衣服，那家商店的衣服很漂亮，也不太贵。我买了一件小衣服和两个杯子，一共花了八十块钱。",
+  py:"Zuótiān xiàwǔ wǒ qù mǎi yīfu, nà jiā shāngdiàn de yīfu hěn piàoliang, yě bú tài guì. Wǒ mǎi le yī jiàn xiǎo yīfu hé liǎng gè bēizi, yígòng huā le bāshí kuài qián.",
+  vi:"Chiều hôm qua tôi đi mua quần áo, quần áo ở cửa hàng đó rất đẹp lại không quá đắt. Tôi mua một cái áo nhỏ và hai cái cốc, tổng cộng hết tám mươi tệ.",
+  q:"我昨天一共花了多少钱？",
+  opts:["十块钱","五十块钱","八十块钱","一百块钱"],
+  a:2
+},
+// --- HSK 5 ---
+{
+  lv:"HSK5",
+  p:"现代人生活节奏快，工作压力大，很多人常常因为一点小事就感到不安或不耐烦。其实，遇到问题时先保持沉默，冷静思考几分钟，往往能找到更成熟的处理办法。",
+  py:"Xiàndài rén shēnghuó jiézòu kuài, gōngzuò yālì dà, hěnduō rén chángcháng yīnwèi yìdiǎn xiǎoshì jiù gǎndào bù'ān huò búnàifán. Qíshí, yùdào wèntí shí xiān bǎochí chénmò, lěngjìng sīkǎo jǐ fēnzhōng, wǎngwǎng néng zhǎodào gèng chéngshú de chǔlǐ bànfǎ.",
+  vi:"Nhịp sống người hiện đại nhanh, áp lực công việc lớn, nhiều người thường vì chuyện nhỏ mà cảm thấy bất an hoặc mất kiên nhẫn. Thực ra, khi gặp vấn đề hãy giữ im lặng và bình tĩnh suy nghĩ vài phút, thường sẽ tìm được cách xử lý chín chắn hơn.",
+  q:"遇到问题时，作者建议先怎么做？",
+  opts:["马上找人辩论","保持沉默冷静思考","直接辞职休息","向别人抱怨"],
+  a:1
+},
+{
+  lv:"HSK5",
+  p:"这所博物馆不仅保留了大量传统艺术品，最近还补充了许多互动测验区，让观众在参观时可以亲自体验历史背景，因此吸引了越来越多年轻人前来出席文化活动。",
+  py:"Zhè suǒ bówùguǎn bùjǐn bǎoliú le dàliàng chuántǒng yìshùpǐn, zuìjìn hái bǔchōng le xǔduō hùdòng cèyànqū, ràng guānzhòng zài cānguān shí kěyǐ qīnzì tǐyàn lìshǐ bèijǐng, yīncǐ xīyǐn le yuèláiyuè duō niánqīngrén qiánlái chūxí wénhuà huódòng.",
+  vi:"Bảo tàng này không chỉ giữ lại số lượng lớn tác phẩm nghệ thuật truyền thống, gần đây còn bổ sung nhiều khu trắc nghiệm tương tác, giúp khách tham quan tự mình trải nghiệm bối cảnh lịch sử, nhờ đó thu hút ngày càng nhiều bạn trẻ tới dự các hoạt động văn hóa.",
+  q:"博物馆最近补充了什么来吸引年轻人？",
+  opts:["大型商场","互动测验区","免费电影票","传统小吃店"],
+  a:1
+},
+{
+  lv:"HSK5",
+  p:"在工作中，每个人都有可能遇到失败或者吃亏的时候。真正优秀的人不会一直悲观，而是会总结差距，采取更有效的措施，从而不断成长，最终达到理想的目标。",
+  py:"Zài gōngzuò zhōng, měi gè rén dōu yǒu kěnéng yùdào shībài huòzhě chīkuī de shíhou. Zhēnzhèng yōuxiù de rén búhuì yìzhí bēiguān, érshì huì zǒngjié chājù, cǎiqǔ gèng yǒuxiào de cuòshī, cóng'ér búduàn chéngzhǎng, zuìzhōng dádào lǐxiǎng de mùbiāo.",
+  vi:"Trong công việc, ai cũng có lúc gặp thất bại hoặc chịu thiệt. Người thực sự xuất sắc sẽ không mãi bi quan, mà sẽ tổng kết khoảng cách thiếu sót, áp dụng biện pháp hiệu quả hơn, nhờ đó không ngừng trưởng thành và cuối cùng đạt tới mục tiêu lý tưởng.",
+  q:"真正优秀的人遇到失败后会怎么做？",
+  opts:["从此放弃努力","一直悲观抱怨","总结差距并采取措施","马上更换部门"],
+  a:2
+},
+{
+  lv:"HSK5",
+  p:"随着环保意识的提高，越来越多消费者倾向于选择绿色产品。许多企业也开始改变传统生产程序，避免产生环境污染，事实表明，这种做法不仅保护了地球，还提升了企业形象。",
+  py:"Suízhe huánbǎo yìshí de tígāo, yuèláiyuè duō xiāofèizhě qīngxiàng yú xuǎnzé lǜsè chǎnpǐn. Xǔduō qǐyè yě kāishǐ gǎibiàn chuántǒng shēngchǎn chéngxù, bìmiǎn chǎnshēng huánjìng wūrǎn, shìshí biǎomíng, zhè zhǒng zuòfǎ bùjǐn bǎohù le dìqiú, hái tíshēng le qǐyè xíngxiàng.",
+  vi:"Cùng với sự nâng cao ý thức bảo vệ môi trường, ngày càng nhiều người tiêu dùng có xu hướng chọn sản phẩm xanh. Nhiều doanh nghiệp cũng bắt đầu thay đổi quy trình sản xuất truyền thống để tránh gây ô nhiễm môi trường; thực tế chứng tỏ cách làm này không chỉ bảo vệ Trái Đất mà còn nâng cao hình ảnh doanh nghiệp.",
+  q:"企业改变传统生产程序带来了什么结果？",
+  opts:["增加了成本和污染","保护地球并提升形象","减少了产品种类","降低了员工待遇"],
+  a:1
+},
+{
+  lv:"HSK5",
+  p:"学习外语最重要的是坚持与积累。如果只是在考试前匆忙重复背诵，虽然短期内可能记住一些常识，但很快就会忘记。只有每天持续练习，才能真正掌握语言表达的规律。",
+  py:"Xuéxí wàiyǔ zuì zhòngyào de shì jiānchí yǔ jīlěi. Rúguǒ zhǐshì zài kǎoshì qián cōngmáng chóngfù bèisòng, suīrán duǎnqī nèi kěnéng jìzhù yìxiē chángshí, dàn hěn kuài jiù huì wàngjì. Zhǐyǒu měitiān chíxù liànxí, cáinéng zhēnzhèng zhǎngwò yǔyán biǎodá de guīlǜ.",
+  vi:"Học ngoại ngữ quan trọng nhất là kiên trì và tích lũy. Nếu chỉ vội vàng học thuộc lặp đi lặp lại trước kỳ thi, tuy trong ngắn hạn có thể nhớ vài kiến thức cơ bản nhưng sẽ nhanh chóng quên mất. Chỉ có luyện tập liên tục mỗi ngày mới thực sự nắm vững quy luật diễn đạt ngôn ngữ.",
+  q:"作者认为学好外语的关键是什么？",
+  opts:["考前匆忙背诵","只学语法规则","每天持续练习积累","多做抽象测验"],
+  a:2
 }
 ];

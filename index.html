@@ -4,49 +4,77 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="汉语">
-<meta name="theme-color" content="#c81e28">
+<meta name="theme-color" content="#B91C1C">
 <link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
-<title>Học Tiếng Trung</title>
+<title>Học Tiếng Trung · HSK 1-5</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#f6f1ea;color:#222;
-padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
-header{background:#c81e28;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;margin-top:calc(-1*env(safe-area-inset-top));font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#F4F5F9;color:#0F172A;
+padding:env(safe-area-inset-top) 0 calc(82px + env(safe-area-inset-bottom))}
+header{background:#B91C1C;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;margin-top:calc(-1*env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:#fff;color:#B91C1C;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.btitle{font-weight:800;font-size:16px;line-height:1.2}.bsub{font-size:11px;color:#FECACA;font-weight:600}
+.hpills{display:flex;gap:6px}
+.hpill{background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.hpill.gold{background:#FEF3C7;color:#92400E}
 main{padding:16px;max-width:520px;margin:auto}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom);z-index:10}
-nav button{flex:1;border:0;background:none;padding:8px 0 6px;font-size:11px;color:#888;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button span.ic{font-size:20px;line-height:1}
-nav button.on{color:#c81e28;font-weight:700}
-.card{background:#fff;border-radius:18px;padding:24px 16px;text-align:center;box-shadow:0 2px 10px #0002;min-height:240px;display:flex;flex-direction:column;justify-content:center;gap:10px}
-.hz{font-size:72px;line-height:1.1}.hz2{font-size:32px;margin:8px 0;line-height:1.3}.py{font-size:26px;color:#c81e28}.vi{font-size:22px}
-.btn{border:0;border-radius:14px;padding:14px 12px;font-size:16px;font-weight:600;width:100%;margin-top:10px;background:#c81e28;color:#fff;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #E2E8F0;padding:6px 0 calc(4px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+nav button{flex:1;border:0;background:none;padding:2px 0;font-size:11px;color:#64748B;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button span.ic{font-size:19px;line-height:22px;padding:2px 14px;border-radius:999px}
+nav button.on{color:#B91C1C;font-weight:800}
+nav button.on span.ic{background:#FEE2E2}
+.lv-scroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}.lv-scroll::-webkit-scrollbar{display:none}
+.lv-chip{flex:0 0 auto;border:1px solid #E2E8F0;background:#fff;color:#334155;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.prog-card{background:#fff;border-radius:16px;padding:13px;border-left:4px solid #B91C1C;margin-bottom:12px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.prog-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;font-size:14px;font-weight:800}
+.st-badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.bar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden}.fill{height:8px;border-radius:999px;transition:width .3s}
+.prog-foot{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:#64748B;font-weight:600}
+.grad-banner{background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;border-radius:14px;padding:11px 12px;margin-bottom:10px;font-size:13px;font-weight:700;text-align:center;cursor:pointer}
+.card{background:#fff;border-radius:22px;padding:20px;text-align:center;box-shadow:0 4px 14px rgba(15,23,42,.07);min-height:240px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dots{display:flex;gap:5px}.dot{width:8px;height:8px;border-radius:4px;background:#E2E8F0}
+.hz{font-size:64px;line-height:1.1;font-weight:700}.hz2{font-size:30px;margin:8px 0;line-height:1.35;font-weight:700}
+.py-pill{display:inline-block;margin:auto;background:#FEF2F2;color:#DC2626;padding:4px 14px;border-radius:999px;font-size:22px;font-weight:700}
+.py{font-size:22px;color:#DC2626;font-weight:700}.vi{font-size:21px;font-weight:600;color:#1E293B}
+.btn{border:0;border-radius:14px;padding:14px 12px;font-size:15px;font-weight:700;width:100%;margin-top:10px;background:#B91C1C;color:#fff;cursor:pointer}
 .btn:disabled{opacity:.5}
-.row{display:flex;gap:8px}.row .btn{background:#eee;color:#222}
-.row .b0{background:#f8d0d0;color:#222}.row .b1{background:#fde9b8;color:#222}.row .b2{background:#cdeccd;color:#222}
-.opt{background:#fff;border:2px solid #ddd;color:#222}.ok{background:#cdeccd!important;border-color:#3a3!important;color:#222!important}.bad{background:#f8d0d0!important;border-color:#c33!important;color:#222!important}
-.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#fff;border-radius:14px;padding:14px;text-align:center}
-.stat b{display:block;font-size:28px;color:#c81e28}
-small{color:#888}
-.tk{display:inline-block;padding:9px 13px;margin:4px;border-radius:10px;background:#e8e2d8;font-size:20px;cursor:pointer}
-.tk.sel{background:#fde9b8}
-.zone{min-height:56px;border-top:1px dashed #ddd;padding-top:8px;margin-top:6px}
-.hist{background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.45}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#fde9b8;color:#7a4e00}
-.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.row{display:flex;gap:8px;margin-top:10px}.row .btn{margin-top:0;background:#E2E8F0;color:#0F172A}
+.row .b0{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}.row .b1{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D}.row .b2{background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7}
+.opt{background:#fff;border:1.5px solid #E2E8F0;color:#0F172A;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px}
+.okey{width:28px;height:28px;border-radius:14px;background:#F1F5F9;color:#475569;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ok{background:#D1FAE5!important;border-color:#10B981!important;color:#0F172A!important}.ok .okey{background:#10B981;color:#fff}
+.bad{background:#FEE2E2!important;border-color:#EF4444!important;color:#0F172A!important}.bad .okey{background:#EF4444;color:#fff}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.stat b{display:block;font-size:23px;color:#B91C1C}
+.lv-card{background:#fff;border:1.5px solid #E2E8F0;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.lv-card.done{background:#ECFDF5;border-color:#10B981}
+.grad-card{background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:18px;padding:15px;margin-top:12px}
+.cert-card{background:#FFFBEB;border:2px solid #F59E0B;border-radius:20px;padding:18px;text-align:center;margin-bottom:12px}
+small{color:#64748B}
+.tk{display:inline-block;padding:9px 13px;margin:4px;border-radius:10px;background:#E2E8F0;font-size:20px;font-weight:600;cursor:pointer}
+.tk.sel{background:#FEF3C7;border:1px solid #F59E0B}
+.zone{min-height:56px;border-top:1px dashed #CBD5E1;padding-top:8px;margin-top:6px}
+.hist{background:#fff;border-radius:12px;padding:11px 12px;margin:6px 0;font-size:14px;line-height:1.45}
+.tm-pill{background:#E2E8F0;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.tm-pill.low{background:#FEE2E2;color:#DC2626}
 .canvas-wrap{margin-top:8px;display:flex;flex-direction:column;align-items:center}
-canvas.pad{background:#faf7f2;border:2px dashed #ccc;border-radius:12px;touch-action:none;max-width:100%}
-input.hzin{width:100%;font-size:22px;padding:12px;border:2px solid #ddd;border-radius:12px;text-align:center;margin-top:6px}
-.ch-ok{color:#1d8f4e}.ch-bad{color:#d32f2f;text-decoration:underline}
-.banner-pwa{background:#fff;border-left:4px solid #c81e28;border-radius:12px;padding:12px;margin:12px 0;font-size:14px;line-height:1.5;box-shadow:0 1px 6px #0001}
-select{font-size:16px;padding:8px;border-radius:8px}
+canvas.pad{background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:12px;touch-action:none;max-width:100%}
+input.hzin{width:100%;font-size:20px;padding:12px;border:1.5px solid #CBD5E1;border-radius:12px;text-align:center;margin-top:6px}
+.ch-ok{color:#059669}.ch-bad{color:#DC2626;text-decoration:underline}
+.banner-pwa{background:#fff;border-left:4px solid #B91C1C;border-radius:12px;padding:12px;margin:12px 0;font-size:13px;line-height:1.5;box-shadow:0 1px 6px rgba(0,0,0,.04)}
 </style></head><body>
-<header><span>汉语 · Học Tiếng Trung</span><span id="streak"></span></header>
+<header>
+ <div class="brand"><div class="logo">中</div><div><div class="btitle">Học Tiếng Trung</div><div class="bsub">Chinh phục HSK 1 – 5</div></div></div>
+ <div class="hpills"><span class="hpill" id="streak">🔥 0</span><span class="hpill gold" id="certs">🏅 0/5</span></div>
+</header>
 <main id="app"></main>
 <nav>
- <button data-t="learn" class="on"><span class="ic">📇</span><span>Ôn tập</span></button>
+ <button data-t="learn" class="on"><span class="ic">📇</span><span>Học từ</span></button>
  <button data-t="quiz"><span class="ic">⚡</span><span>Phản xạ</span></button>
  <button data-t="exam"><span class="ic">📝</span><span>Thi HSK</span></button>
- <button data-t="stats"><span class="ic">📊</span><span>Tiến độ</span></button>
+ <button data-t="stats"><span class="ic">🏆</span><span>Lộ trình</span></button>
 </nav>
 <script src="data.js"></script><script src="sentences.js"></script><script src="exam.js"></script><script src="app.js"></script>
 </body></html>
