@@ -39,7 +39,7 @@ function quiz(){const L=filt();if(L.length<4)return;
 function stats(){const L=filt(),learned=L.filter(([w,i])=>S.cards[i]).length,mast=L.filter(([w,i])=>S.cards[i]&&S.cards[i].box>=4).length;
  app.innerHTML=`<div class="stat"><div><b>${S.streak}</b>ngày liên tiếp</div><div><b>${S.today.d===day()?S.today.n:0}</b>lượt hôm nay</div>
  <div><b>${learned}/${L.length}</b>đã học</div><div><b>${mast}</b>đã thuộc</div></div>
- <p>Cấp độ: <select id="lv"><option value="all">HSK 2 + 3</option><option value="HSK2">HSK 2</option><option value="HSK3">HSK 3</option></select></p>
+ <p>Cấp độ: <select id="lv"><option value="all">Tất cả (HSK 2-4)</option><option value="HSK2">HSK 2</option><option value="HSK3">HSK 3</option><option value="HSK4">HSK 4</option></select></p>
  <button class="btn" id="rs" style="background:#888">Xóa tiến độ</button>`;
  $('#lv').value=S.level;$('#lv').onchange=e=>{S.level=e.target.value;save();stats()};
  $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ?')){S.cards={};S.streak=0;S.last=-1;save();head();stats()}}}
