@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), app=$('#app');
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all","exLv":"HSK1","certs":{}}');
-if(!S.certs)S.certs={};
+let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all","exLv":"HSK1","certs":{},"topicCards":{},"topicSents":{},"topicCerts":{}}');
+if(!S.certs)S.certs={};if(!S.topicCards)S.topicCards={};if(!S.topicSents)S.topicSents={};if(!S.topicCerts)S.topicCerts={};
 const save=()=>localStorage.setItem('zh',JSON.stringify(S));
 const INT=[0,1,3,7,14,30,60];
 const LEVEL_LIST=['HSK1','HSK2','HSK3','HSK4','HSK5'];
@@ -154,13 +154,24 @@ function stats(){
   <div class="row"><button class="btn st-study" data-l="${p.lv}" style="background:${p.meta.bg};color:${p.meta.color};padding:10px">📖 Học từ</button>
    <button class="btn st-test" data-l="${p.lv}" style="background:${p.statusKey==='ready_test'?'#D97706':done?'#059669':'#1E293B'};color:#fff;padding:10px">${done?'🔄 Thi nâng điểm':'🎓 Test chốt bậc'}</button></div>
  </div>`}).join('')}
+ <p style="font-weight:800;margin:18px 0 4px">🏭 Tiến độ 5 Chủ đề Thực tế</p>
+ <small style="display:block;margin-bottom:10px">Đi học, đi làm, cơ khí, điện và tự động hóa nhà xưởng.</small>
+ <div class="lv-card" style="display:flex;flex-direction:column;gap:10px">
+  ${TOPICS.map(t=>{const wD=t.words.filter((_,i)=>S.topicCards[`${t.id}:${i}`]).length,sD=t.sents.filter((_,i)=>S.topicSents[`${t.id}:${i}`]).length,pc=Math.round((wD+sD)/(t.words.length+t.sents.length)*100),c=S.topicCerts[t.id];
+   return`<div class="trow-st" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+    <span style="font-size:20px">${t.icon}</span>
+    <span style="flex:1"><b style="font-size:13px">${t.title}</b><br><small>${wD}/${t.words.length} từ · ${sD}/${t.sents.length} câu</small></span>
+    <span class="st-badge" style="background:${c&&c.passed?'#D1FAE5':t.bg};color:${c&&c.passed?'#059669':t.color}">${c&&c.passed?`🏅 ${c.score}/100`:`${pc}%`}</span>
+   </div>`}).join('')}
+ </div>
  ${pwaBox}<button class="btn" id="rs" style="background:#94A3B8">Xóa toàn bộ tiến độ</button>`;
+ document.querySelectorAll('.trow-st').forEach(el=>el.onclick=()=>setTab('topics'));
  document.querySelectorAll('.st-study').forEach(b=>b.onclick=()=>goStudyLevel(b.dataset.l));
  document.querySelectorAll('.st-test').forEach(b=>b.onclick=()=>goGradExam(b.dataset.l,'grad'));
- $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ học, chứng nhận bậc và lịch sử thi?')){S.cards={};S.exams=[];S.certs={};S.streak=0;S.last=-1;save();head();stats()}};
+ $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ học, chứng nhận bậc, chủ đề và lịch sử thi?')){S.cards={};S.exams=[];S.certs={};S.topicCards={};S.topicSents={};S.topicCerts={};S.streak=0;S.last=-1;save();head();stats()}};
 }
 
-const tabs={learn,quiz,exam,stats};
+const tabs={learn,topics,quiz,exam,stats};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 head();learn();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
