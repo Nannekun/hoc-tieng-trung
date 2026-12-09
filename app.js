@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), app=$('#app');
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all","exLv":"HSK1","certs":{},"topicCards":{},"topicSents":{},"topicCerts":{}}');
-if(!S.certs)S.certs={};if(!S.topicCards)S.topicCards={};if(!S.topicSents)S.topicSents={};if(!S.topicCerts)S.topicCerts={};
+let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all","exLv":"HSK1","exSize":"std","certs":{},"recentQ":{},"topicCards":{},"topicSents":{},"topicCerts":{}}');
+if(!S.certs)S.certs={};if(!S.exSize)S.exSize='std';if(!S.recentQ)S.recentQ={};if(!S.topicCards)S.topicCards={};if(!S.topicSents)S.topicSents={};if(!S.topicCerts)S.topicCerts={};
 const save=()=>localStorage.setItem('zh',JSON.stringify(S));
 const INT=[0,1,3,7,14,30,60];
 const LEVEL_LIST=['HSK1','HSK2','HSK3','HSK4','HSK5'];
