@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), app=$('#app');
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all","exLv":"HSK1","exSize":"std","certs":{},"recentQ":{},"topicCards":{},"topicSents":{},"topicCerts":{}}');
-if(!S.certs)S.certs={};if(!S.exSize)S.exSize='std';if(!S.recentQ)S.recentQ={};if(!S.topicCards)S.topicCards={};if(!S.topicSents)S.topicSents={};if(!S.topicCerts)S.topicCerts={};
+if(!S.certs)S.certs={};if(!S.exSize)S.exSize='std';if(!S.recentQ)S.recentQ={};if(!S.topicCards)S.topicCards={};if(!S.topicSents)S.topicSents={};if(!S.topicCerts)S.topicCerts={};if(!S.ttsMode)S.ttsMode='auto';
 const save=()=>localStorage.setItem('zh',JSON.stringify(S));
 const INT=[0,1,3,7,14,30,60];
 const LEVEL_LIST=['HSK1','HSK2','HSK3','HSK4','HSK5'];
@@ -29,7 +29,104 @@ function getLvProg(lv){
 }
 
 const filt=()=>WORDS.map((w,i)=>[w,i]).filter(([w])=>S.level==='all'||w[3]===S.level);
-function speak(t,rate=0.85){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+let _zhVoice=null,_ttsTimer=null;
+function _pickZhVoice(){
+ try{
+  if(typeof speechSynthesis==='undefined')return null;
+  const vs=speechSynthesis.getVoices()||[];
+  const zh=vs.filter(v=>v&&/^zh/i.test((v.lang||'').trim()));
+  if(!zh.length){_zhVoice=null;return null}
+  const rank=v=>{const l=(v.lang||'').toLowerCase().replace('_','-');return l==='zh-cn'?100:l.startsWith('zh-cn')||l==='zh-hans'?90:l==='zh-tw'?70:l==='zh-hk'?60:40};
+  zh.sort((a,b)=>rank(b)-rank(a));
+  _zhVoice=zh[0];
+  return _zhVoice;
+ }catch(e){return null}
+}
+try{
+ if(typeof speechSynthesis!=='undefined'){
+  _pickZhVoice();
+  speechSynthesis.onvoiceschanged=_pickZhVoice;
+ }
+}catch(e){}
+function _getAudioEl(){
+ if(!window._zhAudio){window._zhAudio=new Audio();window._zhAudio.preload='none'}
+ return window._zhAudio;
+}
+function _unlockAudio(){
+ if(window._audioUnlocked)return;
+ window._audioUnlocked=true;
+ try{
+  const a=_getAudioEl();
+  a.muted=true;
+  const p=a.play();
+  if(p&&p.catch)p.catch(()=>{});
+  a.pause();a.muted=false;
+ }catch(e){}
+ try{if(typeof speechSynthesis!=='undefined')_pickZhVoice()}catch(e){}
+}
+document.addEventListener('touchstart',_unlockAudio,{once:true,passive:true});
+document.addEventListener('click',_unlockAudio,{once:true,passive:true});
+function _playOnlineZh(text,rate=0.85){
+ try{
+  const chunk=text.length>180?text.slice(0,180):text;
+  const a=_getAudioEl();
+  a.pause();
+  a.src='https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q='+encodeURIComponent(chunk);
+  a.playbackRate=Math.max(0.6,Math.min(1.3,rate||0.85));
+  a.volume=1;
+  const p=a.play();
+  if(p&&p.catch)p.catch(()=>{});
+ }catch(e){}
+}
+function speak(t,rate=0.85){
+ const clean=String(t||'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
+ if(!clean)return;
+ if(_ttsTimer){clearTimeout(_ttsTimer);_ttsTimer=null}
+ try{if(window._zhAudio)window._zhAudio.pause()}catch(e){}
+ if(S.ttsMode==='online'){_playOnlineZh(clean,rate);return}
+ if(typeof speechSynthesis==='undefined'){_playOnlineZh(clean,rate);return}
+ const vs=speechSynthesis.getVoices()||[];
+ const v=_pickZhVoice();
+ if(S.ttsMode==='auto'&&vs.length>0&&!v){_playOnlineZh(clean,rate);return}
+ const doSpeak=()=>{
+  try{
+   const u=new SpeechSynthesisUtterance(clean);
+   window._zhUtt=u;
+   u.lang=v?v.lang:'zh-CN';
+   if(v)u.voice=v;
+   u.rate=Math.max(0.5,Math.min(1.4,rate));
+   u.volume=1;
+   u.onerror=()=>{if(S.ttsMode!=='local')_playOnlineZh(clean,rate)};
+   try{speechSynthesis.resume()}catch(e){}
+   speechSynthesis.speak(u);
+  }catch(e){if(S.ttsMode!=='local')_playOnlineZh(clean,rate)}
+ };
+ try{
+  if(speechSynthesis.speaking||speechSynthesis.pending){
+   speechSynthesis.cancel();
+   _ttsTimer=setTimeout(doSpeak,60);
+  }else{
+   doSpeak();
+  }
+ }catch(e){if(S.ttsMode!=='local')_playOnlineZh(clean,rate)}
+}
+function testAudioModal(){
+ const modes=['auto','online','local'];
+ const labels={auto:'Tự động (Ưu tiên máy, tự chuyển Online)',online:'Giọng Online (Google TTS)',local:'Giọng máy (Safari Offline)'};
+ const vs=(typeof speechSynthesis!=='undefined'&&speechSynthesis.getVoices())||[];
+ const zhCnt=vs.filter(v=>v&&/^zh/i.test(v.lang||'')).length;
+ const idx=(modes.indexOf(S.ttsMode)+1)%modes.length;
+ S.ttsMode=modes[idx];save();
+ speak('你好，发音正常',0.85);
+ const info=$('#audioToast');
+ if(info)info.remove();
+ const div=document.createElement('div');
+ div.id='audioToast';
+ div.style.cssText='position:fixed;top:64px;left:12px;right:12px;z-index:99;background:#0F172A;color:#fff;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.28)';
+ div.innerHTML=`<b>🔊 Chế độ phát âm: ${labels[S.ttsMode]}</b><br><small style="color:#CBD5E1">Giọng tiếng Trung trên Safari: ${zhCnt}${_zhVoice?' ('+_zhVoice.name+')':''}. Nếu iPhone không có tiếng, hãy gạt mở chuông bên hông máy hoặc dùng chế độ Giọng Online.</small>`;
+ document.body.appendChild(div);
+ setTimeout(()=>{if(div.parentNode)div.remove()},4500);
+}
 function touch(){const d=day();if(S.today.d!==d)S.today={d,n:0};S.today.n++;
  if(S.last!==d){S.streak=S.last===d-1?S.streak+1:1;S.last=d}save();head()}
 function head(){
@@ -154,7 +251,7 @@ function stats(){
   <div class="row"><button class="btn st-study" data-l="${p.lv}" style="background:${p.meta.bg};color:${p.meta.color};padding:10px">📖 Học từ</button>
    <button class="btn st-test" data-l="${p.lv}" style="background:${p.statusKey==='ready_test'?'#D97706':done?'#059669':'#1E293B'};color:#fff;padding:10px">${done?'🔄 Thi nâng điểm':'🎓 Test chốt bậc'}</button></div>
  </div>`}).join('')}
- <p style="font-weight:800;margin:18px 0 4px">🏭 Tiến độ 5 Chủ đề Thực tế</p>
+ <p style="font-weight:800;margin:18px 0 4px">🏭 Tiến độ ${TOPICS.length} Chủ đề Thực tế</p>
  <small style="display:block;margin-bottom:10px">Đi học, đi làm, cơ khí, điện và tự động hóa nhà xưởng.</small>
  <div class="lv-card" style="display:flex;flex-direction:column;gap:10px">
   ${TOPICS.map(t=>{const wD=t.words.filter((_,i)=>S.topicCards[`${t.id}:${i}`]).length,sD=t.sents.filter((_,i)=>S.topicSents[`${t.id}:${i}`]).length,pc=Math.round((wD+sD)/(t.words.length+t.sents.length)*100),c=S.topicCerts[t.id];
@@ -173,5 +270,6 @@ function stats(){
 
 const tabs={learn,topics,quiz,exam,stats};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+if($('#audioBtn'))$('#audioBtn').onclick=testAudioModal;
 head();learn();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

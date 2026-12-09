@@ -18,7 +18,7 @@ function renderTopicList(){
  app.innerHTML=`<div class="stat" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px">
   <div><b style="font-size:18px">${lw}/${tw}</b><small>Từ chuyên ngành</small></div>
   <div><b style="font-size:18px">${ls}/${tsTot}</b><small>Câu giao tiếp</small></div>
-  <div><b style="font-size:18px">🏅 ${cc}/5</b><small>Chủ đề đạt</small></div>
+  <div><b style="font-size:18px">🏅 ${cc}/${TOPICS.length}</b><small>Chủ đề đạt</small></div>
  </div>
  <p style="font-weight:800;margin:0 0 4px">🏭 Ôn luyện theo Chủ đề Thực tế</p>
  <small style="display:block;margin-bottom:12px">Từ vựng, mẫu câu và hội thoại đi học, đi làm, cơ khí, điện và tự động hóa nhà xưởng.</small>
