@@ -10,7 +10,7 @@ const AUTH = {
 function normalizeLoginEmail(raw) {
   const s = String(raw || '').trim().toLowerCase();
   if (!s) return '';
-  if (s === 'admin') return 'admin@trungtam.vn';
+  if (s === 'admin') return CENTER_BRAND.adminEmail || 'admin@hoanguviettrung.vn';
   if (s.includes('@')) return s;
   const clean = s.replace(/[^a-z0-9._-]/g, '');
   return `${clean}@${CENTER_BRAND.codeDomain || 'hocvien.local'}`;
@@ -587,7 +587,7 @@ function showAuthOverlay() {
       </div>
 
       <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:5px">Mã học viên hoặc Email</div>
-      <input id="loginId" class="auth-in" placeholder="VD: HV001 hoặc admin@trungtam.vn" autocomplete="username">
+      <input id="loginId" class="auth-in" placeholder="VD: HV001 hoặc admin@hoanguviettrung.vn" autocomplete="username">
 
       <div style="font-size:13px;font-weight:700;color:#334155;margin:12px 0 5px">Mật khẩu</div>
       <input id="loginPass" type="password" class="auth-in" placeholder="Nhập mật khẩu trung tâm cấp" autocomplete="current-password">
