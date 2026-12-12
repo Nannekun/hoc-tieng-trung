@@ -114,13 +114,14 @@ async function admin(forceReload = false) {
       </div>
       <div class="adm-grid">
         <div><small>Họ và tên *</small><input id="cName" class="auth-in" placeholder="VD: Nguyễn Văn An"></div>
-        <div><small>Mã HV hoặc Email *</small><input id="cId" class="auth-in" placeholder="VD: HV006 hoặc an@gmail.com"></div>
+        <div><small>Email học viên (khuyên dùng Gmail thật) *</small><input id="cId" class="auth-in" placeholder="VD: nguyenvanan@gmail.com"></div>
+        <div><small>Mã HV hiển thị (không bắt buộc)</small><input id="cCode" class="auth-in" placeholder="VD: K12-01 (để trống tự lấy từ Email)"></div>
         <div><small>Mật khẩu ban đầu (≥6 ký tự) *</small><input id="cPass" class="auth-in" value="123456" placeholder="123456"></div>
         <div><small>Lớp học</small><input id="cClass" class="auth-in" list="clsSuggestions" placeholder="VD: HSK1-K12">
           <datalist id="clsSuggestions">${classes.map(c => `<option value="${escHtml(c)}">`).join('')}<option value="HSK1-K12"><option value="HSK2-K10"><option value="XUONG-K05"></datalist>
         </div>
         <div><small>Số điện thoại</small><input id="cPhone" class="auth-in" placeholder="VD: 0912345678"></div>
-        <div><small>Ghi chú giáo viên</small><input id="cNote" class="auth-in" placeholder="VD: Mục tiêu HSK3, ca tối"></div>
+        <div style="grid-column:1/-1"><small>Ghi chú giáo viên</small><input id="cNote" class="auth-in" placeholder="VD: Mục tiêu HSK3, ca tối"></div>
       </div>
       <div id="createErr" style="color:#DC2626;font-size:12.5px;font-weight:600;margin-top:8px"></div>
       <button class="btn" id="doCreate" style="margin-top:10px">✅ Tạo tài khoản Học viên</button>
@@ -239,6 +240,7 @@ async function admin(forceReload = false) {
         const created = await CenterAPI.createStudent({
           name: $('#cName').value,
           identifier: $('#cId').value,
+          code: $('#cCode') ? $('#cCode').value : '',
           password: $('#cPass').value,
           className: $('#cClass').value,
           phone: $('#cPhone').value,
@@ -246,7 +248,7 @@ async function admin(forceReload = false) {
         });
         ADM.showCreate = false;
         ADM.list.unshift(created);
-        alert(`✅ Đã cấp tài khoản thành công!\n\nHọc viên: ${created.name}\nTài khoản đăng nhập: ${created.code} (hoặc ${created.email})\nMật khẩu: ${$('#cPass').value}\nLớp: ${created.className}`);
+        alert(`✅ Đã cấp tài khoản thành công!\n\nHọc viên: ${created.name}\nEmail đăng nhập: ${created.email}\nMã HV: ${created.code}\nMật khẩu: ${$('#cPass').value}\nLớp: ${created.className}`);
         admin(false);
       } catch (e) {
         errEl.textContent = (e && e.message) || 'Không thể tạo tài khoản.';
@@ -342,9 +344,10 @@ function renderStudentDetail() {
         <div><small>Số điện thoại</small><input id="ePhone" class="auth-in" value="${escHtml(u.phone || '')}"></div>
       </div>
       <div style="margin-top:8px"><small>Ghi chú giáo viên</small><input id="eNote" class="auth-in" value="${escHtml(u.note || '')}" placeholder="Nhập nhận xét hoặc lộ trình riêng..."></div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" id="eSave" style="background:#2563EB;color:#fff;padding:10px">💾 Lưu thông tin</button>
-        <button class="btn" id="eToggle" style="background:${isOpen ? '#FEE2E2' : '#D1FAE5'};color:${isOpen ? '#B91C1C' : '#065F46'};padding:10px">${isOpen ? '🔒 Khóa tài khoản' : '🔓 Mở khóa'}</button>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+        <button class="btn" id="eSave" style="background:#2563EB;color:#fff;padding:10px;flex:1">💾 Lưu thông tin</button>
+        <button class="btn" id="eResetPw" style="background:#0EA5E9;color:#fff;padding:10px;flex:1">📧 Gửi link đặt lại MK</button>
+        <button class="btn" id="eToggle" style="background:${isOpen ? '#FEE2E2' : '#D1FAE5'};color:${isOpen ? '#B91C1C' : '#065F46'};padding:10px;flex:1">${isOpen ? '🔒 Khóa tài khoản' : '🔓 Mở khóa'}</button>
       </div>
     </div>
 
@@ -401,6 +404,21 @@ function renderStudentDetail() {
       alert('✅ Đã lưu thông tin học viên.');
     } catch (e) {
       alert('Lỗi lưu: ' + ((e && e.message) || e));
+    }
+  };
+  $('#eResetPw').onclick = async () => {
+    if (!confirm(`Gửi email đặt lại mật khẩu tới:\n${u.email}\ncho học viên "${u.name}"?`)) return;
+    const btn = $('#eResetPw');
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang gửi...';
+    try {
+      const sentTo = await CenterAPI.sendPasswordReset(u.email);
+      alert(`✅ Đã gửi link đặt lại mật khẩu tới ${sentTo}!\n\nNhắc học viên mở Gmail (xem cả mục Thư rác/Spam) và bấm vào link để tạo mật khẩu mới.`);
+    } catch (e) {
+      alert('⚠️ ' + ((e && e.message) || 'Không thể gửi link đặt lại mật khẩu.'));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📧 Gửi link đặt lại MK';
     }
   };
   $('#eToggle').onclick = async () => {

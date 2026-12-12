@@ -260,11 +260,13 @@ const CenterAPI = {
     return Object.values(db.users).filter(u => u.role === 'student');
   },
 
-  async createStudent({ name, identifier, password, className, phone, note }) {
+  async createStudent({ name, identifier, code: customCode, password, className, phone, note }) {
     const cleanName = String(name || '').trim();
     const rawId = String(identifier || '').trim();
     const email = normalizeLoginEmail(rawId);
-    const code = rawId.includes('@') ? rawId.split('@')[0].toUpperCase() : rawId.toUpperCase();
+    const code = String(customCode || '').trim()
+      ? String(customCode).trim().toUpperCase()
+      : (rawId.includes('@') ? rawId.split('@')[0].toUpperCase() : rawId.toUpperCase());
     const pass = String(password || '').trim();
     const cls = String(className || 'HSK1-K12').trim() || 'Chưa xếp lớp';
 
@@ -423,6 +425,22 @@ const CenterAPI = {
     u.pass = n;
     saveDemoDb(db);
     return true;
+  },
+
+  async sendPasswordReset(rawEmail) {
+    const email = normalizeLoginEmail(rawEmail);
+    const fakeDomain = '@' + (CENTER_BRAND.codeDomain || 'hocvien.local');
+    if (!email || !email.includes('@')) {
+      throw new Error('Vui lòng nhập đúng địa chỉ Email của học viên.');
+    }
+    if (email.endsWith(fakeDomain)) {
+      throw new Error('Tài khoản này đang dùng mã nội bộ (' + email + '), không có hộp thư thật để nhận link đặt lại mật khẩu. Hãy tạo tài khoản bằng Gmail thật của học viên để dùng tính năng này.');
+    }
+    if (AUTH.mode === 'firebase') {
+      await _fbAuth.sendPasswordResetEmail(email);
+      return email;
+    }
+    return email;
   }
 };
 
@@ -595,6 +613,9 @@ function showAuthOverlay() {
       <div id="loginErr" style="color:#DC2626;font-size:12.5px;font-weight:600;margin-top:8px;min-height:18px"></div>
 
       <button id="loginSubmit" class="btn" style="margin-top:6px">🔐 Đăng nhập vào hệ thống</button>
+      <div style="text-align:center;margin-top:10px">
+        <button type="button" id="forgotPwBtn" style="border:0;background:none;color:#2563EB;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline">Quên mật khẩu? Gửi link đặt lại qua Email</button>
+      </div>
 
       ${isDemo ? `
         <div style="margin-top:16px;padding:12px;border-radius:14px;background:#FFFBEB;border:1px solid #FDE68A;font-size:12px;color:#92400E;line-height:1.5">
@@ -633,6 +654,28 @@ function showAuthOverlay() {
   subBtn.onclick = doLogin;
   pwEl.onkeydown = (e) => { if (e.key === 'Enter') doLogin(); };
   idEl.onkeydown = (e) => { if (e.key === 'Enter') pwEl.focus(); };
+  const fpBtn = $('#forgotPwBtn');
+  if (fpBtn) {
+    fpBtn.onclick = async () => {
+      const target = (idEl.value || '').trim() || prompt('Nhập địa chỉ Email (Gmail) đã đăng ký tài khoản:') || '';
+      if (!target.trim()) return;
+      errEl.textContent = '';
+      fpBtn.disabled = true;
+      fpBtn.textContent = '⏳ Đang gửi email...';
+      try {
+        const sentTo = await CenterAPI.sendPasswordReset(target);
+        alert(`✅ Đã gửi link đặt lại mật khẩu tới:\n${sentTo}\n\nHãy mở hộp thư (kiểm tra cả mục Thư rác / Spam nếu chưa thấy) và bấm vào link để tạo mật khẩu mới.`);
+      } catch (e) {
+        const msg = (e && e.code === 'auth/user-not-found')
+          ? 'Không tìm thấy tài khoản nào với Email này.'
+          : (e && e.message) || 'Không thể gửi email đặt lại mật khẩu.';
+        errEl.textContent = msg;
+      } finally {
+        fpBtn.disabled = false;
+        fpBtn.textContent = 'Quên mật khẩu? Gửi link đặt lại qua Email';
+      }
+    };
+  }
   ov.querySelectorAll('.demo-fill').forEach(btn => {
     btn.onclick = () => {
       idEl.value = btn.dataset.u;
