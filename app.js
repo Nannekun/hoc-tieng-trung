@@ -2,7 +2,11 @@ const $=s=>document.querySelector(s), app=$('#app');
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 let S=JSON.parse(localStorage.getItem('zh')||'{"cards":{},"streak":0,"last":-1,"today":{"d":0,"n":0},"level":"all","exLv":"HSK1","exSize":"std","certs":{},"recentQ":{},"topicCards":{},"topicSents":{},"topicCerts":{}}');
 if(!S.certs)S.certs={};if(!S.exSize)S.exSize='std';if(!S.recentQ)S.recentQ={};if(!S.topicCards)S.topicCards={};if(!S.topicSents)S.topicSents={};if(!S.topicCerts)S.topicCerts={};if(!S.ttsMode)S.ttsMode='auto';
-const save=()=>localStorage.setItem('zh',JSON.stringify(S));
+const save=()=>{
+ const k=(typeof AUTH!=='undefined'&&AUTH.user&&AUTH.user.uid)?('zh_u_'+AUTH.user.uid):'zh';
+ localStorage.setItem(k,JSON.stringify(S));
+ if(typeof window.syncProgressToCloud==='function')window.syncProgressToCloud();
+};
 const INT=[0,1,3,7,14,30,60];
 const LEVEL_LIST=['HSK1','HSK2','HSK3','HSK4','HSK5'];
 const LEVEL_META={
@@ -136,8 +140,9 @@ function head(){
 }
 function setTab(t){
  if(typeof stopMedia==='function')stopMedia();
+ app.classList.toggle('wide',t==='admin');
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
- tabs[t]();
+ if(tabs[t])tabs[t]();
 }
 function goStudyLevel(lv){S.level=lv;save();setTab('learn')}
 function goGradExam(lv,mode='grad'){S.exLv=lv;save();if(typeof start==='function'){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==='exam'));start(lv,mode)}else setTab('exam')}
@@ -268,8 +273,9 @@ function stats(){
  $('#rs').onclick=()=>{if(confirm('Xóa toàn bộ tiến độ học, chứng nhận bậc, chủ đề và lịch sử thi?')){S.cards={};S.exams=[];S.certs={};S.topicCards={};S.topicSents={};S.topicCerts={};S.streak=0;S.last=-1;save();head();stats()}};
 }
 
-const tabs={learn,topics,quiz,exam,stats};
+const tabs={learn,topics,quiz,exam,stats,admin};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 if($('#audioBtn'))$('#audioBtn').onclick=testAudioModal;
-head();learn();
+head();
+if(typeof initAuthSystem==='function'){initAuthSystem()}else{learn()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

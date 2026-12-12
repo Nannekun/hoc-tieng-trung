@@ -19,6 +19,16 @@ header{background:#B91C1C;color:#fff;padding:calc(12px + env(safe-area-inset-top
 .hpill{background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
 .hpill.gold{background:#FEF3C7;color:#92400E}
 main{padding:16px;max-width:520px;margin:auto}
+main.wide{max-width:860px}
+#userBar{display:none;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-bottom:1px solid #E2E8F0;padding:8px 16px;position:sticky;top:0;z-index:9}
+#authOverlay{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#991B1B 0%,#B91C1C 40%,#0F172A 100%);display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.auth-card{background:#fff;border-radius:24px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.auth-in{width:100%;padding:11px 12px;border:1.5px solid #CBD5E1;border-radius:12px;font-size:14.5px;background:#fff;color:#0F172A;outline:none}
+.auth-in:focus{border-color:#B91C1C}
+.adm-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.adm-filters{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.adm-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:#334155;background:#F8FAFC;padding:8px 10px;border-radius:10px}
+@media(min-width:640px){.adm-grid{grid-template-columns:1fr 1fr}.adm-filters{grid-template-columns:1fr 1fr 1fr}}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #E2E8F0;padding:6px 0 calc(4px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
 nav button{flex:1;border:0;background:none;padding:2px 0;font-size:10.5px;color:#64748B;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;white-space:nowrap}
 nav button span.ic{font-size:18px;line-height:22px;padding:2px 10px;border-radius:999px}
@@ -69,6 +79,8 @@ input.hzin{width:100%;font-size:20px;padding:12px;border:1.5px solid #CBD5E1;bor
  <div class="brand"><div class="logo">中</div><div><div class="btitle">Học Tiếng Trung</div><div class="bsub">HSK 1–5 & Kỹ thuật Nhà xưởng</div></div></div>
  <div class="hpills"><button class="hpill" id="audioBtn" style="border:0;color:#fff;cursor:pointer" title="Kiểm tra & đổi giọng đọc">🔊</button><span class="hpill" id="streak">🔥 0</span><span class="hpill gold" id="certs">🏅 0/5</span></div>
 </header>
+<div id="userBar"></div>
+<div id="authOverlay"></div>
 <main id="app"></main>
 <nav>
  <button data-t="learn" class="on"><span class="ic">📇</span><span>Học HSK</span></button>
@@ -76,6 +88,10 @@ input.hzin{width:100%;font-size:20px;padding:12px;border:1.5px solid #CBD5E1;bor
  <button data-t="quiz"><span class="ic">⚡</span><span>Phản xạ</span></button>
  <button data-t="exam"><span class="ic">📝</span><span>Thi HSK</span></button>
  <button data-t="stats"><span class="ic">🏆</span><span>Lộ trình</span></button>
+ <button data-t="admin" id="navAdminBtn" style="display:none"><span class="ic">👨‍🏫</span><span>Quản trị</span></button>
 </nav>
-<script src="data.js"></script><script src="sentences.js"></script><script src="topics-data.js"></script><script src="topics.js"></script><script src="exam.js"></script><script src="app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="data.js"></script><script src="sentences.js"></script><script src="topics-data.js"></script><script src="topics.js"></script><script src="exam.js"></script><script src="firebase-config.js"></script><script src="auth.js"></script><script src="admin.js"></script><script src="app.js"></script>
 </body></html>
