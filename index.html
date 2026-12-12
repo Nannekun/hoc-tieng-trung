@@ -12,11 +12,13 @@
 body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#F4F5F9;color:#0F172A;
 padding:env(safe-area-inset-top) 0 calc(82px + env(safe-area-inset-bottom))}
 body.xmas-on{
- background:
-  radial-gradient(circle at 12% 18%,rgba(220,38,38,.09) 0%,transparent 34%),
-  radial-gradient(circle at 88% 24%,rgba(16,185,129,.10) 0%,transparent 36%),
-  radial-gradient(circle at 50% 85%,rgba(245,158,11,.09) 0%,transparent 42%),
-  linear-gradient(180deg,#FFF6F6 0%,#F2FBF6 52%,#EFF6FF 100%);
+ background-color:#F2FBF6;
+ background-image:
+  linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.22) 100%),
+  url('bg-xmas-app.jpg');
+ background-size:cover;
+ background-position:center center;
+ background-repeat:no-repeat;
  background-attachment:fixed;
 }
 body.xmas-on header{
@@ -46,7 +48,15 @@ body.xmas-on #xmasSnow{display:block}
  85%{opacity:.85}
  100%{transform:translate3d(var(--drift,24px),108vh,0) rotate(360deg);opacity:0}
 }
-body.xmas-on #authOverlay{background:linear-gradient(160deg,#7F1D1D 0%,#991B1B 42%,#064E3B 100%)}
+body.xmas-on #authOverlay{
+ background-color:#7F1D1D;
+ background-image:
+  linear-gradient(160deg,rgba(15,23,42,.28) 0%,rgba(127,29,29,.22) 100%),
+  url('bg-xmas-login.jpg');
+ background-size:cover;
+ background-position:center center;
+ background-repeat:no-repeat;
+}
 .xmas-ribbon{display:none;margin-bottom:10px;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,#FEF2F2,#ECFDF5);border:1px solid #FECACA;color:#991B1B;font-size:12px;font-weight:800;text-align:center}
 body.xmas-on .xmas-ribbon{display:inline-block}
 header{background:#B91C1C;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;margin-top:calc(-1*env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center}
