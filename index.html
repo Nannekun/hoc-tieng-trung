@@ -22,7 +22,9 @@ main{padding:16px;max-width:520px;margin:auto}
 main.wide{max-width:860px}
 #userBar{display:none;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-bottom:1px solid #E2E8F0;padding:8px 16px;position:sticky;top:0;z-index:9}
 #authOverlay{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#991B1B 0%,#B91C1C 40%,#0F172A 100%);display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
-#pwModal{position:fixed;inset:0;z-index:110;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:18px}
+#pwModal,#audioModal{position:fixed;inset:0;z-index:110;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:18px}
+.speaking-pulse{background:#FEF3C7!important;color:#92400E!important;box-shadow:0 0 0 3px rgba(254,243,199,.45)}
+.dlg-active{border-color:#B91C1C!important;box-shadow:0 0 0 2px rgba(185,28,28,.22);transform:scale(1.01)}
 .auth-card{background:#fff;border-radius:24px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .auth-in{width:100%;padding:11px 12px;border:1.5px solid #CBD5E1;border-radius:12px;font-size:14.5px;background:#fff;color:#0F172A;outline:none}
 .auth-in:focus{border-color:#B91C1C}
@@ -83,6 +85,7 @@ input.hzin{width:100%;font-size:20px;padding:12px;border:1.5px solid #CBD5E1;bor
 <div id="userBar"></div>
 <div id="authOverlay"></div>
 <div id="pwModal"></div>
+<div id="audioModal"></div>
 <main id="app"></main>
 <nav>
  <button data-t="learn" class="on"><span class="ic">📇</span><span>Học HSK</span></button>
@@ -95,5 +98,5 @@ input.hzin{width:100%;font-size:20px;padding:12px;border:1.5px solid #CBD5E1;bor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="data.js"></script><script src="sentences.js"></script><script src="topics-data.js"></script><script src="topics.js"></script><script src="exam.js"></script><script src="firebase-config.js"></script><script src="auth.js"></script><script src="admin.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="sentences.js"></script><script src="topics-data.js"></script><script src="topics.js"></script><script src="exam.js"></script><script src="speech.js"></script><script src="firebase-config.js"></script><script src="auth.js"></script><script src="admin.js"></script><script src="app.js"></script>
 </body></html>

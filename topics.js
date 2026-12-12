@@ -149,8 +149,12 @@ function renderTopicComm(t){
 
  const dlg=t.dialogues[T_DLG]||t.dialogues[0];
  app.innerHTML=topicHead(t)+seg+`<div class="row" style="margin:0 0 10px">${t.dialogues.map((_,i)=>`<button class="btn dtab" data-di="${i}" style="padding:9px;background:${T_DLG===i?t.color:'#fff'};color:${T_DLG===i?'#fff':'#334155'};border:1px solid ${T_DLG===i?t.color:'#E2E8F0'}">Tình huống ${i+1}</button>`).join('')}</div>
- <div class="lv-card" style="border-color:#E2E8F0"><div style="font-weight:800;margin-bottom:10px">🎭 ${dlg.title}</div>
-  ${dlg.lines.map((ln,i)=>{const me=ln[0]==='Bạn';return`<div style="border-radius:14px;padding:10px 12px;margin-bottom:8px;${me?'background:#FEF2F2;border:1px solid #FECACA;margin-left:16px':'background:#F1F5F9;margin-right:16px'}">
+ <div class="lv-card" style="border-color:#E2E8F0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+   <span style="font-weight:800">🎭 ${dlg.title}</span>
+   <button id="dlgPlayAll" style="border:0;background:${t.color};color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">▶️ Nghe cả đoạn</button>
+  </div>
+  ${dlg.lines.map((ln,i)=>{const me=ln[0]==='Bạn';return`<div class="dlg-bub" data-bi="${i}" style="border-radius:14px;padding:10px 12px;margin-bottom:8px;transition:all .2s;${me?'background:#FEF2F2;border:1px solid #FECACA;margin-left:16px':'background:#F1F5F9;border:1px solid transparent;margin-right:16px'}">
    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:12px;color:${me?t.color:'#475569'}">${ln[0]}</b>
     <span><button class="lspk" data-li="${i}" style="border:0;background:none;cursor:pointer;font-size:15px">🔊</button>
     <button class="lprac" data-li="${i}" style="border:0;background:none;cursor:pointer;font-size:12px;font-weight:700;color:${t.color}">🎤 Tập nói</button></span></div>
@@ -159,8 +163,17 @@ function renderTopicComm(t){
  </div>
  <div class="lv-card" id="dlgPrac"><b>🎙️ Luyện nói & Chấm phát âm hội thoại</b><br><small>${T_LINE?'':'Chạm "🎤 Tập nói" trên câu thoại ở trên để luyện đọc và chấm điểm.'}</small></div>`;
  bindTopicHead(t);bindSeg();
- document.querySelectorAll('.dtab').forEach(b=>b.onclick=()=>{T_DLG=+b.dataset.di;T_LINE=null;renderTopicComm(t)});
- document.querySelectorAll('.lspk').forEach(b=>b.onclick=()=>speak(dlg.lines[+b.dataset.li][1]));
+ let playingAll=false;
+ const setHl=(idx)=>document.querySelectorAll('.dlg-bub').forEach(el=>el.classList.toggle('dlg-active',+el.dataset.bi===idx));
+ $('#dlgPlayAll').onclick=()=>{
+  if(playingAll){playingAll=false;if(typeof stopSpeak==='function')stopSpeak();setHl(-1);$('#dlgPlayAll').textContent='▶️ Nghe cả đoạn';return}
+  playingAll=true;$('#dlgPlayAll').textContent='⏹️ Dừng nghe';
+  if(typeof speakDialogueLines==='function'){
+   speakDialogueLines(dlg.lines.map(l=>l[1]),undefined,idx=>setHl(idx),()=>{playingAll=false;setHl(-1);if($('#dlgPlayAll'))$('#dlgPlayAll').textContent='▶️ Nghe cả đoạn'});
+  }
+ };
+ document.querySelectorAll('.dtab').forEach(b=>b.onclick=()=>{if(typeof stopSpeak==='function')stopSpeak();T_DLG=+b.dataset.di;T_LINE=null;renderTopicComm(t)});
+ document.querySelectorAll('.lspk').forEach(b=>b.onclick=()=>{playingAll=false;setHl(+b.dataset.li);speak(dlg.lines[+b.dataset.li][1],undefined,()=>setHl(-1))});
  document.querySelectorAll('.lprac').forEach(b=>b.onclick=()=>{T_LINE=dlg.lines[+b.dataset.li];drawLinePrac(t)});
  if(T_LINE)drawLinePrac(t);
 }
@@ -171,12 +184,38 @@ function drawLinePrac(t){
  box.innerHTML=`<b>🎙️ Tập nói: ${ln[0]}</b><div id="dlHz" style="font-size:18px;font-weight:700;margin:6px 0">${ln[1]}</div>
  <div style="font-size:13px;color:#DC2626;font-weight:600">${ln[2]}</div><div style="font-size:13px;color:#475569;margin-bottom:8px">${ln[3]}</div>
  <div id="dlRs"></div>
+ <div class="row" style="margin-bottom:8px"><button class="btn" id="dlSpk" style="background:#334155;color:#fff;padding:9px;font-size:13px">🔊 Nghe mẫu</button><button class="btn" id="dlSpkS" style="background:#64748B;color:#fff;padding:9px;font-size:13px">🐢 Nghe chậm</button></div>
  <div class="row">${SR?'<button class="btn" id="dlMic" style="background:'+t.color+';color:#fff">🎤 Bấm để chấm phát âm</button>':''}
  ${canRec?'<button class="btn" id="dlRec" style="background:#475569;color:#fff">⏺️ Ghi âm</button><button class="btn" id="dlPly" style="background:#059669;color:#fff;display:none">▶️ Nghe lại</button>':''}</div>`;
+ $('#dlSpk').onclick=()=>speak(ln[1]);
+ $('#dlSpkS').onclick=()=>speak(ln[1],.65);
  if(SR&&$('#dlMic'))$('#dlMic').onclick=()=>{
-  const r=new SR();srObj=r;r.lang='zh-CN';r.interimResults=false;$('#dlMic').textContent='🎙️ Đang nghe…';
-  r.onresult=ev=>{const txt=ev.results[0][0].transcript,res=alignSpeech(txt,ln[1]);$('#dlHz').innerHTML=res.html;$('#dlRs').innerHTML=`<small>Bạn nói: <b>${txt}</b> · Khớp: <b>${Math.round(res.score*100)}%</b></small>`;$('#dlMic').textContent='🎤 Thử lại'};
-  r.onerror=()=>{srObj=null;$('#dlMic').textContent='🎤 Thử lại'};r.onend=()=>{srObj=null};try{r.start()}catch(e){}
+  if(srObj){try{srObj.stop()}catch(e){}return}
+  if(typeof stopSpeak==='function')stopSpeak();
+  const r=new SR();srObj=r;r.lang='zh-CN';r.interimResults=true;
+  let finalTxt='',done=false;
+  $('#dlMic').textContent='⏹️ Đang nghe…';
+  $('#dlRs').innerHTML='<small style="color:#2563EB">🎙️ Hãy đọc to rõ câu thoại trên…</small>';
+  const showRes=(txt)=>{
+   if(done||!txt)return;done=true;srObj=null;
+   const res=alignSpeech(txt,ln[1]),pct=Math.round(res.score*100);
+   $('#dlHz').innerHTML=res.html;
+   $('#dlRs').innerHTML=`<small>Bạn nói: <b>${txt}</b> · Khớp: <b style="color:${pct>=80?'#059669':pct>=50?'#D97706':'#DC2626'}">${pct}%</b></small>`;
+   $('#dlMic').textContent='🎤 Thử lại';
+  };
+  r.onresult=ev=>{
+   let interim='';
+   for(let k=ev.resultIndex;k<ev.results.length;k++){
+    if(ev.results[k].isFinal)finalTxt+=ev.results[k][0].transcript;
+    else interim+=ev.results[k][0].transcript;
+   }
+   const live=(finalTxt+interim).trim();
+   if(live&&!done)$('#dlRs').innerHTML=`<small style="color:#2563EB">🎙️ Đang nhận diện: <b>${live}</b></small>`;
+   if(finalTxt.trim())showRes(finalTxt.trim());
+  };
+  r.onerror=()=>{srObj=null;$('#dlMic').textContent='🎤 Thử lại'};
+  r.onend=()=>{const cur=finalTxt.trim();srObj=null;if(!done&&cur)showRes(cur);else if(!done&&$('#dlMic'))$('#dlMic').textContent='🎤 Bấm để chấm phát âm'};
+  try{r.start()}catch(e){srObj=null}
  };
  if(canRec&&$('#dlRec'))$('#dlRec').onclick=async()=>{
   if(recObj&&recObj.state==='recording'){recObj.stop();$('#dlRec').textContent='⏺️ Ghi lại';return}

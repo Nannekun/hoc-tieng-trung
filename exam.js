@@ -13,6 +13,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let E=null,timer=null,micStream=null,recObj=null,recChunks=[],recUrl=null,srObj=null;
 
 function stopMedia(){
+ if(typeof stopSpeak==='function')stopSpeak();
  if(srObj){try{srObj.abort()}catch(e){}srObj=null}
  if(recObj&&recObj.state!=='inactive'){try{recObj.stop()}catch(e){}}
  recObj=null;
@@ -260,7 +261,7 @@ function show(){
   app.innerHTML=top+`<div class="card" style="min-height:190px"><small>${q.hideByDefault?'🔊 Nghe mẫu và nhắc lại câu (HSKK)':'Đọc to câu tiếng Trung sau'}</small>
    <div id="tg">${showTx?`<div class="hz2">${q.text}</div>`:`<button class="btn" id="shTx" style="width:auto;margin:8px auto;padding:8px 14px;background:#F1F5F9;color:#334155;font-size:13px">👁️ Hiện chữ gợi ý</button>`}</div>
    <div id="pyBox"></div><small>${q.vi}</small><div id="rs"></div></div>
-  <div class="row"><button class="btn" id="pl" style="background:#334155;color:#fff">🔊 Nghe mẫu</button><button class="btn" id="pyBtn" style="background:#64748B;color:#fff">👁️ Pinyin</button></div>
+  <div class="row"><button class="btn" id="pl" style="background:#334155;color:#fff">🔊 Nghe mẫu</button><button class="btn" id="pls" style="background:#475569;color:#fff">🐢 Chậm</button><button class="btn" id="pyBtn" style="background:#64748B;color:#fff">👁️ Pinyin</button></div>
   <div id="act">${SR?'<button class="btn" id="mic">🎤 Bấm để chấm phát âm</button>':''}
   ${canRec?'<div class="row"><button class="btn" id="rec" style="background:#475569;color:#fff">⏺️ Ghi âm thử giọng</button><button class="btn" id="ply" style="background:#059669;color:#fff;display:none">▶️ Nghe lại giọng tôi</button></div>':''}
   <div id="selfBox" style="${SR?'display:none':''}"><small style="display:block;margin-top:8px">Tự đánh giá phát âm:</small>
@@ -269,18 +270,40 @@ function show(){
   bindQuit();
   if(q.say)speak(q.say);
   if($('#shTx'))$('#shTx').onclick=()=>{showTx=true;$('#tg').innerHTML=`<div class="hz2">${q.text}</div>`};
-  $('#pl').onclick=()=>speak(q.text);$('#pyBtn').onclick=()=>{showPy=!showPy;$('#pyBox').innerHTML=showPy?`<div class="py" style="font-size:17px">${q.py}</div>`:''};
+  $('#pl').onclick=()=>speak(q.text);$('#pls').onclick=()=>speak(q.text,.65);$('#pyBtn').onclick=()=>{showPy=!showPy;$('#pyBox').innerHTML=showPy?`<div class="py" style="font-size:17px">${q.py}</div>`:''};
   $('#y').onclick=()=>{if(!locked){locked=true;$('#act').style.display='none';recordAnswer(1,'tự chấm: tốt',q)}};
   $('#m').onclick=()=>{if(!locked){locked=true;$('#act').style.display='none';recordAnswer(.5,'tự chấm: tạm ổn',q)}};
   $('#n').onclick=()=>{if(!locked){locked=true;$('#act').style.display='none';recordAnswer(0,'tự chấm: chưa đúng',q)}};
   $('#sk').onclick=()=>{if(!locked){locked=true;$('#act').style.display='none';recordAnswer(0,'(bỏ qua)',q)}};
-  if(SR){$('#mic').onclick=()=>{if(locked)return;const r=new SR();srObj=r;r.lang='zh-CN';r.interimResults=false;$('#mic').textContent='🎙️ Đang nghe…';
-   r.onresult=ev=>{const txt=ev.results[0][0].transcript,res=alignSpeech(txt,q.text),f=res.score>=.8?1:res.score>=.5?.5:0;$('#tg').innerHTML=`<div class="hz2">${res.html}</div>`;
-    $('#rs').innerHTML=`<p>Nhận diện: <b>${txt}</b><br>Độ khớp: <b>${Math.round(res.score*100)}%</b></p>`;
+  if(SR){$('#mic').onclick=()=>{if(locked)return;
+   if(srObj){try{srObj.stop()}catch(e){}return}
+   if(typeof stopSpeak==='function')stopSpeak();
+   const r=new SR();srObj=r;r.lang='zh-CN';r.interimResults=true;r.maxAlternatives=1;
+   let finalTxt='',graded=false;
+   $('#mic').textContent='⏹️ Đang nghe… (bấm để dừng)';
+   $('#rs').innerHTML='<small style="color:#2563EB">🎙️ Hãy đọc to rõ câu tiếng Trung…</small>';
+   const finalize=(txt)=>{
+    if(graded||!txt)return;graded=true;srObj=null;
+    const res=alignSpeech(txt,q.text),f=res.score>=.8?1:res.score>=.5?.5:0;
+    $('#tg').innerHTML=`<div class="hz2">${res.html}</div>`;
+    $('#rs').innerHTML=`<p>Nhận diện: <b>${txt}</b><br>Độ khớp: <b style="color:${f===1?'#059669':f>0?'#D97706':'#DC2626'}">${Math.round(res.score*100)}%</b></p>`;
     if(!E.prac){$('#rs').innerHTML+=`<button class="btn" id="nx">Xác nhận & Tiếp →</button>`;$('#act').style.display='none';$('#nx').onclick=()=>{locked=true;recordAnswer(f,txt,q)}}
-    else{locked=true;$('#act').style.display='none';recordAnswer(f,txt,q)}};
-   r.onerror=()=>{srObj=null;$('#mic').textContent='🎤 Thử lại (hoặc tự chấm)';$('#selfBox').style.display='block'};
-   r.onend=()=>{srObj=null;if($('#mic')&&$('#mic').textContent.includes('Đang'))$('#mic').textContent='🎤 Thử lại'};try{r.start()}catch(e){$('#selfBox').style.display='block'}};}
+    else{locked=true;$('#act').style.display='none';recordAnswer(f,txt,q)}
+   };
+   r.onresult=ev=>{
+    let interim='';
+    for(let k=ev.resultIndex;k<ev.results.length;k++){
+     if(ev.results[k].isFinal)finalTxt+=ev.results[k][0].transcript;
+     else interim+=ev.results[k][0].transcript;
+    }
+    const live=(finalTxt+interim).trim();
+    if(live&&!graded)$('#rs').innerHTML=`<small style="color:#2563EB">🎙️ Đang nhận diện: <b>${live}</b></small>`;
+    if(finalTxt.trim())finalize(finalTxt.trim());
+   };
+   r.onerror=()=>{srObj=null;if($('#mic'))$('#mic').textContent='🎤 Thử lại (hoặc tự chấm)';$('#selfBox').style.display='block'};
+   r.onend=()=>{const cur=finalTxt.trim();srObj=null;if(!graded&&cur)finalize(cur);else if(!graded&&$('#mic'))$('#mic').textContent='🎤 Bấm để chấm phát âm'};
+   try{r.start()}catch(e){srObj=null;$('#selfBox').style.display='block'}
+  };}
   if(canRec){$('#rec').onclick=async()=>{if(recObj&&recObj.state==='recording'){recObj.stop();$('#rec').textContent='⏺️ Ghi âm lại';return}
    try{stopMedia();recChunks=[];micStream=await navigator.mediaDevices.getUserMedia({audio:true});recObj=new MediaRecorder(micStream);
     recObj.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data)};
@@ -303,7 +326,8 @@ function show(){
 }
 
 function alignSpeech(spoken,target){
- const clean=s=>(s||'').replace(/[^\u4e00-\u9fff]/g,''),x=clean(spoken),y=clean(target);if(!y)return{score:0,html:target};
+ const clean=typeof normalizeZhForCompare==='function'?normalizeZhForCompare:(s=>(s||'').replace(/[^\u4e00-\u9fff]/g,''));
+ const x=clean(spoken),y=clean(target);if(!y)return{score:0,html:target};
  const m=x.length,n=y.length,d=Array.from({length:m+1},()=>Array(n+1).fill(0));
  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=x[i-1]===y[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
  const matched=new Set();let i=m,j=n;while(i>0&&j>0){if(x[i-1]===y[j-1]){matched.add(j-1);i--;j--}else if(d[i-1][j]>=d[i][j-1])i--;else j--}
