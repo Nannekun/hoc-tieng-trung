@@ -206,24 +206,11 @@ const CenterAPI = {
       const cred = await _fbAuth.signInWithEmailAndPassword(email, pass);
       const uid = cred.user.uid;
       const snap = await _fbDb.collection('users').doc(uid).get();
-      let profile = snap.exists ? snap.data() : null;
-      if (!profile) {
-        profile = {
-          uid,
-          email: cred.user.email || email,
-          code: (cred.user.email || email).split('@')[0].toUpperCase(),
-          name: cred.user.displayName || (cred.user.email || email).split('@')[0],
-          role: 'student',
-          className: 'Chưa xếp lớp',
-          phone: '',
-          active: true,
-          note: '',
-          createdAt: Date.now(),
-          progress: defaultProgress(),
-          summary: computeUserSummary(defaultProgress())
-        };
-        await _fbDb.collection('users').doc(uid).set(profile, { merge: true });
+      if (!snap.exists) {
+        await _fbAuth.signOut();
+        throw new Error('Tài khoản chưa được Trung tâm kích hoạt hoặc đã bị xóa/thu hồi.');
       }
+      const profile = snap.data();
       if (profile.active === false && profile.role !== 'admin') {
         await _fbAuth.signOut();
         throw new Error('Tài khoản của bạn đang tạm khóa. Vui lòng liên hệ Trung tâm để mở lại.');
@@ -365,6 +352,77 @@ const CenterAPI = {
     }
     const db = loadDemoDb();
     return db.users[uid] || null;
+  },
+
+  async deleteStudent(uid) {
+    if (!uid) throw new Error('Thiếu mã định danh học viên.');
+    if (AUTH.mode === 'firebase') {
+      await _fbDb.collection('users').doc(uid).delete();
+      return true;
+    }
+    const db = loadDemoDb();
+    delete db.users[uid];
+    saveDemoDb(db);
+    try { localStorage.removeItem('zh_u_' + uid); } catch (e) {}
+    return true;
+  },
+
+  async resetForNewStudent(uid, { name, className, phone, note, newPass }) {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) throw new Error('Vui lòng nhập họ tên học viên mới.');
+    const freshProg = defaultProgress();
+    const freshSum = computeUserSummary(freshProg);
+    const patch = {
+      name: cleanName,
+      className: String(className || '').trim() || 'Chưa xếp lớp',
+      phone: String(phone || '').trim(),
+      note: String(note || '').trim(),
+      active: true,
+      progress: freshProg,
+      summary: freshSum,
+      lastActiveAt: Date.now(),
+      reassignedAt: Date.now()
+    };
+
+    if (AUTH.mode === 'firebase') {
+      await _fbDb.collection('users').doc(uid).update(patch);
+      return patch;
+    }
+    const db = loadDemoDb();
+    if (db.users[uid]) {
+      Object.assign(db.users[uid], patch);
+      if (newPass && String(newPass).trim().length >= 6) {
+        db.users[uid].pass = String(newPass).trim();
+      }
+      saveDemoDb(db);
+      try { localStorage.removeItem('zh_u_' + uid); } catch (e) {}
+    }
+    return patch;
+  },
+
+  async changePassword(oldPass, newPass) {
+    const o = String(oldPass || '');
+    const n = String(newPass || '');
+    if (!o) throw new Error('Vui lòng nhập mật khẩu hiện tại.');
+    if (n.length < 6) throw new Error('Mật khẩu mới phải từ 6 ký tự trở lên.');
+    if (o === n) throw new Error('Mật khẩu mới phải khác mật khẩu hiện tại.');
+    if (!AUTH.user) throw new Error('Bạn chưa đăng nhập.');
+
+    if (AUTH.mode === 'firebase') {
+      const fbUser = _fbAuth.currentUser;
+      if (!fbUser || !fbUser.email) throw new Error('Phiên đăng nhập không hợp lệ.');
+      const cred = firebase.auth.EmailAuthProvider.credential(fbUser.email, o);
+      await fbUser.reauthenticateWithCredential(cred);
+      await fbUser.updatePassword(n);
+      return true;
+    }
+
+    const db = loadDemoDb();
+    const u = db.users[AUTH.user.uid];
+    if (!u || u.pass !== o) throw new Error('Mật khẩu hiện tại không đúng.');
+    u.pass = n;
+    saveDemoDb(db);
+    return true;
   }
 };
 
@@ -452,13 +510,66 @@ function updateAuthUI() {
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
       <span style="font-size:11px;font-weight:700;color:${AUTH.mode === 'firebase' ? '#059669' : '#D97706'}">
-        ${AUTH.mode === 'firebase' ? '☁️ Cloud' : '🧪 Demo'}
+        ${AUTH.mode === 'firebase' ? '☁️' : '🧪'}
       </span>
-      <button id="logoutBtn" style="border:1px solid #CBD5E1;background:#fff;color:#334155;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer">Đăng xuất</button>
+      <button id="pwBtn" style="border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer">🔑 Đổi MK</button>
+      <button id="logoutBtn" style="border:1px solid #CBD5E1;background:#fff;color:#334155;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer">Thoát</button>
     </div>`;
+  const pb = $('#pwBtn');
+  if (pb) pb.onclick = openChangePasswordModal;
   const lo = $('#logoutBtn');
   if (lo) lo.onclick = () => {
     if (confirm('Bạn muốn đăng xuất khỏi tài khoản này?')) CenterAPI.logout();
+  };
+}
+
+function openChangePasswordModal() {
+  const modal = $('#pwModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  modal.innerHTML = `
+    <div class="auth-card" style="max-width:380px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <b style="font-size:16px;color:#0F172A">🔑 Đổi mật khẩu</b>
+        <button id="pwClose" style="border:0;background:#F1F5F9;border-radius:999px;padding:4px 10px;font-weight:700;cursor:pointer">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:#64748B;margin-bottom:10px">Tài khoản: <b>${AUTH.user ? (AUTH.user.code || AUTH.user.email) : ''}</b></div>
+
+      <div style="font-size:12.5px;font-weight:700;color:#334155;margin-bottom:4px">Mật khẩu hiện tại</div>
+      <input id="pwOld" type="password" class="auth-in" placeholder="Nhập mật khẩu đang dùng" autocomplete="current-password">
+
+      <div style="font-size:12.5px;font-weight:700;color:#334155;margin:10px 0 4px">Mật khẩu mới (từ 6 ký tự)</div>
+      <input id="pwNew" type="password" class="auth-in" placeholder="Nhập mật khẩu mới" autocomplete="new-password">
+
+      <div style="font-size:12.5px;font-weight:700;color:#334155;margin:10px 0 4px">Nhập lại mật khẩu mới</div>
+      <input id="pwNew2" type="password" class="auth-in" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+
+      <div id="pwErr" style="color:#DC2626;font-size:12.5px;font-weight:600;margin-top:8px;min-height:18px"></div>
+      <button id="pwSave" class="btn" style="margin-top:4px">💾 Lưu mật khẩu mới</button>
+    </div>`;
+
+  const close = () => { modal.style.display = 'none'; modal.innerHTML = ''; };
+  $('#pwClose').onclick = close;
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+  $('#pwSave').onclick = async () => {
+    const err = $('#pwErr'), btn = $('#pwSave');
+    err.textContent = '';
+    const o = $('#pwOld').value, n1 = $('#pwNew').value, n2 = $('#pwNew2').value;
+    if (n1 !== n2) { err.textContent = 'Mật khẩu nhập lại không khớp.'; return; }
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang cập nhật...';
+    try {
+      await CenterAPI.changePassword(o, n1);
+      alert('✅ Đổi mật khẩu thành công!');
+      close();
+    } catch (e) {
+      const msg = (e && (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'))
+        ? 'Mật khẩu hiện tại không đúng.'
+        : (e && e.message) || 'Không thể đổi mật khẩu.';
+      err.textContent = msg;
+      btn.disabled = false;
+      btn.textContent = '💾 Lưu mật khẩu mới';
+    }
   };
 }
 
@@ -554,16 +665,14 @@ function initAuthSystem() {
         }
         try {
           const snap = await _fbDb.collection('users').doc(fbUser.uid).get();
-          const profile = snap.exists ? snap.data() : {
-            uid: fbUser.uid,
-            email: fbUser.email,
-            code: (fbUser.email || '').split('@')[0].toUpperCase(),
-            name: fbUser.displayName || (fbUser.email || '').split('@')[0],
-            role: 'student',
-            className: 'Chưa xếp lớp',
-            active: true,
-            progress: defaultProgress()
-          };
+          if (!snap.exists) {
+            await _fbAuth.signOut();
+            showAuthOverlay();
+            const errEl = $('#loginErr');
+            if (errEl) errEl.textContent = 'Tài khoản chưa được kích hoạt hoặc đã bị Trung tâm thu hồi.';
+            return;
+          }
+          const profile = snap.data();
           if (profile.active === false && profile.role !== 'admin') {
             await _fbAuth.signOut();
             showAuthOverlay();

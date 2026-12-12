@@ -66,3 +66,10 @@ service cloud.firestore {
 ## Bước 5: Lấy mã kết nối dán vào `firebase-config.js`
 1. Ở Firebase Console, bấm biểu tượng bánh răng **⚙️ Project settings** → kéo xuống mục **Your apps** → bấm biểu tượng **Web `</>`** → đặt tên `web-trung-tam` → **Register app**.
 2. Copy 6 dòng trong `firebaseConfig` (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`) dán vào file `firebase-config.js` (hoặc gửi 6 dòng đó cho tôi để tôi dán và đẩy lên GitHub giúp bạn).
+
+---
+
+## Mẹo quản lý tài khoản khi học viên kết thúc khóa học
+- **Đặt mã theo khóa** (VD: `K12-01`, `K13-01`...): Khi khóa K12 xong, bạn bấm **🗑️ Xóa học viên** trong tab **👨‍🏫 Quản trị** → học viên cũ bị thu hồi quyền ngay lập tức, khóa mới cấp mã `K13-01` hoàn toàn độc lập, không bao giờ trùng email trên Firebase Auth.
+- **Xóa hẳn để dùng lại đúng y hệt mã cũ** (VD muốn dùng lại `HV001`): Bấm **🗑️ Xóa học viên** trên web, sau đó vào **Firebase Console → Authentication → Users** bấm xóa dòng `hv001@hocvien.local` là có thể cấp lại `HV001` mới tinh.
+- **Đổi mật khẩu**: Cả học viên và giáo viên đều có thể tự đổi mật khẩu ngay trên thanh trên cùng (**🔑 Đổi MK**).

@@ -366,6 +366,28 @@ function renderStudentDetail() {
           <span><b style="color:${(x.s ?? x.score ?? 0) >= 70 ? '#059669' : '#DC2626'}">${x.s ?? x.score ?? 0}/100</b> · <small>${escHtml(x.dt || '')}</small></span>
         </div>`).join('') : '<small>Học viên chưa làm bài thi thử nào.</small>'}
     </div>
+
+    <div class="lv-card" style="border:1.5px solid #FDE68A;background:#FFFBEB">
+      <b style="display:block;margin-bottom:4px;font-size:14px;color:#92400E">♻️ Kết thúc khóa học · Cấp lại hoặc Xóa tài khoản</b>
+      <small style="display:block;margin-bottom:10px;color:#78350F">
+        Khi học viên cũ học xong, bạn có thể <b>xóa trắng tiến độ để cấp lại mã ${escHtml(u.code)}</b> cho học viên mới, hoặc <b>xóa hẳn</b> học viên này khỏi trung tâm.
+      </small>
+      <div class="row" style="margin-top:0">
+        <button class="btn" id="btnShowRecycle" style="background:#D97706;color:#fff;padding:10px;font-size:13px">♻️ Cấp lại cho HV mới</button>
+        <button class="btn" id="btnDelStudent" style="background:#DC2626;color:#fff;padding:10px;font-size:13px">🗑️ Xóa học viên</button>
+      </div>
+      <div id="recycleBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #F59E0B">
+        <div class="adm-grid">
+          <div><small>Họ tên HV mới *</small><input id="rName" class="auth-in" placeholder="Nhập tên học viên mới"></div>
+          <div><small>Lớp mới</small><input id="rClass" class="auth-in" value="${escHtml(u.className || '')}" placeholder="VD: HSK1-K13"></div>
+          <div><small>SĐT HV mới</small><input id="rPhone" class="auth-in" placeholder="Số điện thoại"></div>
+          <div><small>Ghi chú mới</small><input id="rNote" class="auth-in" placeholder="Ghi chú khóa mới"></div>
+          ${AUTH.mode !== 'firebase' ? `<div><small>Mật khẩu mới (Demo)</small><input id="rPass" class="auth-in" value="123456"></div>` : ''}
+        </div>
+        ${AUTH.mode === 'firebase' ? `<small style="display:block;margin-top:6px;color:#92400E">💡 Lưu ý: Hệ thống sẽ xóa trắng toàn bộ từ đã học & điểm thi cũ. Nếu HV cũ đã đổi mật khẩu, bạn khuyên nên cấp mã theo khóa mới (VD: K13-01) bằng nút ➕ Cấp tài khoản HV.</small>` : ''}
+        <button class="btn" id="btnDoRecycle" style="background:#059669;color:#fff;margin-top:10px">✅ Xác nhận xóa tiến độ cũ & Cấp lại ngay</button>
+      </div>
+    </div>
   `;
 
   $('#detBack').onclick = () => { ADM.detailUid = null; ADM.detailDoc = null; admin(false); };
@@ -391,6 +413,47 @@ function renderStudentDetail() {
       renderStudentDetail();
     } catch (e) {
       alert('Lỗi: ' + ((e && e.message) || e));
+    }
+  };
+  $('#btnShowRecycle').onclick = () => {
+    const bx = $('#recycleBox');
+    bx.style.display = bx.style.display === 'none' ? 'block' : 'none';
+  };
+  $('#btnDoRecycle').onclick = async () => {
+    const newName = $('#rName').value.trim();
+    if (!newName) { alert('Vui lòng nhập họ tên học viên mới.'); return; }
+    if (!confirm(`Xóa sạch toàn bộ tiến độ cũ của "${u.name}" và cấp lại tài khoản ${u.code} cho "${newName}"?`)) return;
+    try {
+      const patch = await CenterAPI.resetForNewStudent(u.uid, {
+        name: newName,
+        className: $('#rClass').value,
+        phone: $('#rPhone').value,
+        note: $('#rNote').value,
+        newPass: $('#rPass') ? $('#rPass').value : undefined
+      });
+      Object.assign(u, patch);
+      const inList = ADM.list.find(x => x.uid === u.uid);
+      if (inList) Object.assign(inList, patch);
+      alert(`✅ Đã xóa tiến độ cũ và cấp lại mã ${u.code} cho học viên "${newName}"!`);
+      renderStudentDetail();
+    } catch (e) {
+      alert('Lỗi cấp lại tài khoản: ' + ((e && e.message) || e));
+    }
+  };
+  $('#btnDelStudent').onclick = async () => {
+    const warn = AUTH.mode === 'firebase'
+      ? `Xóa hẳn học viên "${u.name}" (${u.code}) khỏi trung tâm?\n\n• Học viên cũ sẽ lập tức không đăng nhập được nữa.\n• Toàn bộ điểm và tiến độ của học viên này sẽ bị xóa.\n• Nếu sau này muốn tạo lại đúng y nguyên mã "${u.code}", bạn chỉ cần xóa thêm 1 dòng email cũ trong Firebase Console → Authentication.`
+      : `Xóa hẳn tài khoản "${u.name}" (${u.code})? Sau khi xóa bạn có thể cấp lại đúng mã ${u.code} cho học viên mới ngay lập tức.`;
+    if (!confirm(warn)) return;
+    try {
+      await CenterAPI.deleteStudent(u.uid);
+      ADM.list = ADM.list.filter(x => x.uid !== u.uid);
+      ADM.detailUid = null;
+      ADM.detailDoc = null;
+      alert(`✅ Đã xóa học viên "${u.name}" khỏi hệ thống.`);
+      admin(false);
+    } catch (e) {
+      alert('Lỗi xóa học viên: ' + ((e && e.message) || e));
     }
   };
 }
