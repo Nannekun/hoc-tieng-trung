@@ -101,15 +101,18 @@ function learn(){
     <div class="dots">${[0,1,2,3,4,5].map(x=>`<span class="dot" style="${x<box?`background:${box>=4?'#10B981':m.color}`:''}"></span>`).join('')}</div>
    </div>
    <div style="padding:18px 0;display:flex;flex-direction:column;gap:10px">
-    <div class="hz">${w[0]}</div>
+    <div class="hz" id="learnHz">${w[0]}</div>
     ${shown?`<div class="py-pill">${w[1]}</div><div class="vi">${w[2]}</div>`:'<small>Chạm vào thẻ để lật xem pinyin & nghĩa</small>'}
+    <div id="learnSpkRes"></div>
    </div><div></div>
   </div>
   <div class="row"><button class="btn" id="sp" style="background:#334155;color:#fff">🔊 Nghe chuẩn</button><button class="btn" id="sp2" style="background:#64748B;color:#fff">🐢 Nghe chậm</button></div>
+  <button class="btn" id="spMic" style="background:#059669;color:#fff">🎤 Đọc theo & Chấm điểm</button>
   ${shown?`<div class="row"><button class="btn b0" data-r="0">Quên</button><button class="btn b1" data-r="1">Khó</button><button class="btn b2" data-r="2">Nhớ</button></div>`:''}`;
   bindChips();
   if($('#gb'))$('#gb').onclick=()=>goGradExam(lvProg.lv,'grad');
-  $('#sp').onclick=()=>speak(w[0]);$('#sp2').onclick=()=>speak(w[0],.6);
+  $('#sp').onclick=()=>speak(w[0]);$('#sp2').onclick=()=>speak(w[0],.65);
+  $('#spMic').onclick=()=>startVocabSpeaking({targetText:w[0],btnEl:$('#spMic'),resEl:$('#learnSpkRes'),hzEl:$('#learnHz'),defaultLabel:'🎤 Đọc theo & Chấm điểm'});
   $('#c').onclick=()=>{if(!shown){shown=true;speak(w[0]);draw()}};
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r,k=S.cards[c.i]||{box:0};
    k.box=r===0?0:r===1?Math.max(1,k.box):Math.min(6,k.box+1);if(r===2&&k.box===0)k.box=1;

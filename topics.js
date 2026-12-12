@@ -100,14 +100,17 @@ function renderTopicVocab(t){
    <div class="card-top"><span class="st-badge" style="background:${t.bg};color:${t.color}">${t.title}</span>
     <div class="dots">${[0,1,2,3,4,5].map(x=>`<span class="dot" style="${x<box?`background:${box>=4?'#10B981':t.color}`:''}"></span>`).join('')}</div></div>
    <div style="padding:18px 0;display:flex;flex-direction:column;gap:10px">
-    <div class="hz" style="${w[0].length>=4?'font-size:44px':''}">${w[0]}</div>
+    <div class="hz" id="tcHz" style="${w[0].length>=4?'font-size:44px':''}">${w[0]}</div>
     ${shown?`<div class="py-pill">${w[1]}</div><div class="vi">${w[2]}</div>`:'<small>Chạm vào thẻ để xem pinyin & nghĩa</small>'}
+    <div id="tcSpkRes"></div>
    </div><div></div>
   </div>
   <div class="row"><button class="btn" id="tsp" style="background:#334155;color:#fff">🔊 Nghe chuẩn</button><button class="btn" id="tsp2" style="background:#64748B;color:#fff">🐢 Nghe chậm</button></div>
+  <button class="btn" id="tspMic" style="background:#059669;color:#fff">🎤 Đọc theo & Chấm điểm</button>
   ${shown?`<div class="row"><button class="btn b0" data-tr="0">Quên</button><button class="btn b1" data-tr="1">Khó</button><button class="btn b2" data-tr="2">Nhớ</button></div>`:''}`;
   bindTopicHead(t);bindSeg();
-  $('#tsp').onclick=()=>speak(w[0]);$('#tsp2').onclick=()=>speak(w[0],.6);
+  $('#tsp').onclick=()=>speak(w[0]);$('#tsp2').onclick=()=>speak(w[0],.65);
+  $('#tspMic').onclick=()=>startVocabSpeaking({targetText:w[0],btnEl:$('#tspMic'),resEl:$('#tcSpkRes'),hzEl:$('#tcHz'),defaultLabel:'🎤 Đọc theo & Chấm điểm'});
   $('#tcCard').onclick=()=>{if(!shown){shown=true;speak(w[0]);draw()}};
   document.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{
    const r=+b.dataset.tr,prev=(S.topicCards&&S.topicCards[key])||{box:0};
@@ -133,17 +136,20 @@ function renderTopicComm(t){
     <div class="prog-top" style="margin-bottom:8px"><span class="st-badge" style="background:${t.bg};color:${t.color}">${s[3]}</span>
      <button class="sdone" data-si="${i}" style="border:0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;background:${done?'#10B981':'#E2E8F0'};color:${done?'#fff':'#334155'}">${done?'✅ Đã nắm':'Đánh dấu đã nắm'}</button>
     </div>
-    <div style="font-size:19px;font-weight:700;line-height:1.45">${txt}</div>
+    <div id="shz-${i}" style="font-size:19px;font-weight:700;line-height:1.45">${txt}</div>
     <div style="color:#DC2626;font-weight:600;font-size:13px;margin-top:4px">${s[1]}</div>
     <div style="color:#334155;font-size:14px;margin-top:4px">${s[2]}</div>
-    <div class="row"><button class="btn spk" data-tx="${txt}" style="background:#334155;color:#fff;padding:9px;font-size:13px">🔊 Nghe chuẩn</button>
-     <button class="btn spks" data-tx="${txt}" style="background:#64748B;color:#fff;padding:9px;font-size:13px">🐢 Nghe chậm</button></div>
+    <div id="srs-${i}"></div>
+    <div class="row"><button class="btn spk" data-tx="${txt}" style="background:#334155;color:#fff;padding:9px;font-size:13px">🔊 Nghe</button>
+     <button class="btn spks" data-tx="${txt}" style="background:#64748B;color:#fff;padding:9px;font-size:13px">🐢 Chậm</button>
+     <button class="btn smic" data-si="${i}" data-tx="${txt}" style="background:#059669;color:#fff;padding:9px;font-size:13px">🎤 Chấm đọc</button></div>
    </div>`;
   }).join('');
   bindTopicHead(t);bindSeg();
   document.querySelectorAll('.sdone').forEach(b=>b.onclick=()=>{const k=`${t.id}:${b.dataset.si}`;S.topicSents=S.topicSents||{};S.topicSents[k]=!S.topicSents[k];touch();renderTopicComm(t)});
   document.querySelectorAll('.spk').forEach(b=>b.onclick=()=>speak(b.dataset.tx));
-  document.querySelectorAll('.spks').forEach(b=>b.onclick=()=>speak(b.dataset.tx,.6));
+  document.querySelectorAll('.spks').forEach(b=>b.onclick=()=>speak(b.dataset.tx,.65));
+  document.querySelectorAll('.smic').forEach(b=>b.onclick=()=>startVocabSpeaking({targetText:b.dataset.tx,btnEl:b,resEl:$('#srs-'+b.dataset.si),hzEl:$('#shz-'+b.dataset.si),defaultLabel:'🎤 Chấm đọc'}));
   return;
  }
 
