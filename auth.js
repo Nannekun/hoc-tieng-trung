@@ -599,6 +599,7 @@ function showAuthOverlay() {
   ov.innerHTML = `
     <div class="auth-card">
       <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:16px">
+        <span class="xmas-ribbon">🎄 Chúc Mừng Giáng Sinh · 圣诞快乐 🎅</span>
         <div style="width:52px;height:52px;border-radius:16px;background:#B91C1C;color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(185,28,28,.28)">中</div>
         <div style="font-size:19px;font-weight:800;color:#0F172A">${CENTER_BRAND.name}</div>
         <div style="font-size:12.5px;color:#64748B;font-weight:600">${CENTER_BRAND.sub}</div>
